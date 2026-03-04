@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>TradeConnect — Global Import Export Marketplace</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap');
+
+  :root {
+    --navy: #0a1628;
+    --navy2: #0d1f3c;
+    --ocean: #1e3a5f;
+    --ocean2: #1a4a7a;
+    --gold: #f59e0b;
+    --gold2: #fbbf24;
+    --gold-dim: rgba(245,158,11,0.15);
+    --white: #f0f4f8;
+    --text-dim: #94a3b8;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Barlow', sans-serif;
+    background: var(--navy);
+    color: var(--white);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== OCEAN BACKGROUND ===== */
+  .ocean-bg {
+    position: fixed; top:0; left:0; width:100%; height:100%;
+    z-index: 0;
+    background: linear-gradient(180deg, #020c1b 0%, #0a1628 40%, #0d1f3c 70%, #091525 100%);
+    overflow: hidden;
+  }
+  .stars {
+    position: absolute; width:100%; height:60%;
+    background-image:
+      radial-gradient(1px 1px at 10% 15%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 25% 8%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 40% 20%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 60% 5%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 75% 12%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 85% 25%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 90% 10%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(2px 2px at 50% 18%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 15% 30%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 35% 35%, rgba(255,255,255,0.2) 0%, transparent 100%);
+  }
+  .ship-silhouette {
+    position: absolute;
+    bottom: 28%;
+    right: -200px;
+    opacity: 0.08;
+    animation: sailAcross 40s linear infinite;
+    font-size: 200px;
+    filter: blur(1px);
+  }
+  @keyframes sailAcross {
+    from { right: -250px; }
+    to { right: 110%; }
+  }
+  .wave-container {
+    position: absolute;
+    bottom: 0; left:0; width:100%; height:30%;
+  }
+  .wave {
+    position: absolute;
+    bottom: 0; left: -100%;
+    width: 300%;
+    height: 100%;
+    background: linear-gradient(180deg, transparent 0%, rgba(30,58,95,0.3) 40%, rgba(14,35,65,0.6) 100%);
+    border-radius: 50% 50% 0 0 / 20px 20px 0 0;
+    animation: waveMove 8s ease-in-out infinite;
+  }
+  .wave2 {
+    animation: waveMove 12s ease-in-out infinite reverse;
+    opacity: 0.5;
+  }
+  @keyframes waveMove {
+    0%,100% { transform: translateX(0) translateY(0); }
+    50% { transform: translateX(5%) translateY(-10px); }
+  }
+  .grid-lines {
+    position: absolute; width:100%; height:100%;
+    background-image: linear-gradient(rgba(245,158,11,0.03) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(245,158,11,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+
+  /* ===== LAYOUT ===== */
+  #app { position: relative; z-index: 1; min-height: 100vh; }
+
+  /* ===== NAVBAR ===== */
+  .navbar {
+    position: fixed; top:0; left:0; right:0; z-index: 100;
+    background: rgba(6,12,27,0.95);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(245,158,11,0.3);
+    padding: 0 2rem;
+    height: 64px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .navbar-brand {
+    display: flex; align-items: center; gap: 10px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    letter-spacing: 2px;
+    color: var(--gold);
+  }
+  .navbar-brand span { color: var(--white); }
+  .nav-links { display: flex; gap: 4px; }
+  .nav-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-dim);
+    font-family: 'Barlow', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 8px 16px;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: all 0.2s;
+  }
+  .nav-btn:hover, .nav-btn.active {
+    color: var(--gold);
+    background: var(--gold-dim);
+  }
+  .nav-user {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 0.85rem; color: var(--text-dim);
+  }
+  .nav-avatar {
+    width:36px; height:36px; border-radius:50%;
+    background: linear-gradient(135deg, var(--ocean2), var(--gold));
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.8rem; color: var(--white);
+    border: 2px solid var(--gold);
+  }
+
+  /* ===== PAGE WRAPPER ===== */
+  .page {
+    display: none;
+    animation: fadeIn 0.4s ease;
+  }
+  .page.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity:0; transform: translateY(12px); }
+    to { opacity:1; transform: translateY(0); }
+  }
+
+  /* ===== LANDING PAGE ===== */
+  .landing {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 2rem;
+    padding-top: 80px;
+  }
+  .landing-hero {
+    text-align: center; margin-bottom: 3rem;
+  }
+  .landing-hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 8vw, 6rem);
+    letter-spacing: 4px;
+    line-height: 1;
+    color: var(--white);
+  }
+  .landing-hero h1 span { color: var(--gold); }
+  .landing-hero p {
+    margin-top: 1rem;
+    font-size: 1.1rem; color: var(--text-dim);
+    font-weight: 300; letter-spacing: 2px;
+  }
+  .role-cards {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 2rem; width: 100%; max-width: 900px;
+    margin-bottom: 2rem;
+  }
+  @media(max-width: 640px) { .role-cards { grid-template-columns: 1fr; } }
+  .role-card {
+    background: linear-gradient(135deg, rgba(13,31,60,0.9), rgba(10,22,40,0.95));
+    border: 1px solid rgba(245,158,11,0.2);
+    border-radius: 16px;
+    padding: 2rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-align: center;
+    position: relative; overflow: hidden;
+  }
+  .role-card::before {
+    content: '';
+    position: absolute; top:0; left:0; right:0; height:2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .role-card:hover, .role-card.selected {
+    border-color: var(--gold);
+    transform: translateY(-4px);
+    box-shadow: 0 20px 60px rgba(245,158,11,0.15);
+  }
+  .role-card:hover::before, .role-card.selected::before { opacity: 1; }
+  .role-icon { font-size: 3.5rem; margin-bottom: 1rem; }
+  .role-card h2 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.8rem; letter-spacing: 2px;
+    color: var(--gold);
+  }
+  .role-card p { color: var(--text-dim); font-size: 0.9rem; margin-top: 0.5rem; }
+
+  /* ===== FORM ===== */
+  .form-container {
+    background: linear-gradient(135deg, rgba(13,31,60,0.95), rgba(10,22,40,0.98));
+    border: 1px solid rgba(245,158,11,0.3);
+    border-radius: 16px;
+    padding: 2rem;
+    width: 100%; max-width: 600px;
+    margin: 0 auto;
+    display: none;
+  }
+  .form-container.show { display: block; animation: fadeIn 0.3s ease; }
+  .form-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.5rem; letter-spacing: 2px;
+    color: var(--gold); margin-bottom: 1.5rem;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .form-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  @media(max-width: 500px) { .form-grid { grid-template-columns: 1fr; } }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.full { grid-column: 1 / -1; }
+  .form-group label {
+    font-size: 0.75rem; font-weight: 600;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--text-dim);
+  }
+  .form-group input, .form-group select {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(245,158,11,0.2);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: var(--white);
+    font-family: 'Barlow', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-group input:focus, .form-group select:focus {
+    border-color: var(--gold);
+    background: rgba(245,158,11,0.05);
+  }
+  .form-group input.error, .form-group select.error {
+    border-color: var(--danger);
+  }
+  .form-group select option { background: var(--navy2); color: var(--white); }
+
+  /* ===== BUTTONS ===== */
+  .btn-gold {
+    background: linear-gradient(135deg, var(--gold), #d97706);
+    color: #000;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1rem; letter-spacing: 2px;
+    font-weight: 700; text-transform: uppercase;
+    border: none; border-radius: 8px;
+    padding: 12px 28px;
+    cursor: pointer;
+    transition: all 0.2s;
+    width: 100%; margin-top: 1.5rem;
+  }
+  .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(245,158,11,0.4); }
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.9rem; letter-spacing: 1.5px;
+    font-weight: 600; text-transform: uppercase;
+    border-radius: 8px;
+    padding: 10px 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-outline:hover { background: var(--gold-dim); }
+  .btn-sm {
+    padding: 7px 14px; font-size: 0.8rem;
+  }
+
+  /* ===== DASHBOARD ===== */
+  .dashboard { padding-top: 64px; min-height: 100vh; }
+  .dash-content { padding: 2rem; max-width: 1200px; margin: 0 auto; }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem; letter-spacing: 3px;
+    color: var(--gold); margin-bottom: 0.5rem;
+  }
+  .section-sub { color: var(--text-dim); font-size: 0.9rem; margin-bottom: 2rem; letter-spacing: 1px; }
+
+  /* ===== CATEGORY CARDS ===== */
+  .cat-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem; margin-bottom: 2rem;
+  }
+  .cat-card {
+    background: linear-gradient(135deg, rgba(13,31,60,0.9), rgba(10,22,40,0.95));
+    border: 1px solid rgba(245,158,11,0.2);
+    border-radius: 12px;
+    padding: 1.5rem;
+    cursor: pointer;
+    transition: all 0.25s;
+    text-align: center;
+  }
+  .cat-card:hover, .cat-card.selected {
+    border-color: var(--gold);
+    background: var(--gold-dim);
+    transform: translateY(-3px);
+  }
+  .cat-card .icon { font-size: 2.5rem; margin-bottom: 0.5rem; }
+  .cat-card h3 { font-family: 'Barlow Condensed', sans-serif; font-size: 1.1rem; letter-spacing: 1px; }
+  .cat-card p { font-size: 0.78rem; color: var(--text-dim); margin-top: 4px; }
+
+  /* ===== ORDER FORM ===== */
+  .order-form {
+    background: linear-gradient(135deg, rgba(13,31,60,0.95), rgba(10,22,40,0.98));
+    border: 1px solid rgba(245,158,11,0.3);
+    border-radius: 16px;
+    padding: 2rem; max-width: 500px;
+    display: none;
+  }
+  .order-form.show { display: block; animation: fadeIn 0.3s ease; }
+  .order-form h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.4rem; letter-spacing: 2px; color: var(--gold);
+    margin-bottom: 1.5rem;
+  }
+
+  /* ===== PROFILE PAGE ===== */
+  .profile-card {
+    background: linear-gradient(135deg, rgba(13,31,60,0.95), rgba(10,22,40,0.98));
+    border: 1px solid rgba(245,158,11,0.25);
+    border-radius: 16px;
+    padding: 2rem;
+  }
+  .profile-avatar-section {
+    display: flex; align-items: center; gap: 1.5rem;
+    margin-bottom: 2rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid rgba(245,158,11,0.15);
+  }
+  .profile-avatar-big {
+    width: 90px; height: 90px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--ocean2), var(--gold));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem; font-weight: 700;
+    border: 3px solid var(--gold);
+    cursor: pointer; position: relative; overflow: hidden;
+  }
+  .profile-avatar-big:hover::after {
+    content: '📷 Upload';
+    position: absolute; inset: 0;
+    background: rgba(0,0,0,0.7);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.7rem; letter-spacing: 1px;
+  }
+
+  /* ===== ORDERS TABLE ===== */
+  .orders-table {
+    width: 100%; border-collapse: collapse; margin-top: 1rem;
+  }
+  .orders-table th {
+    background: rgba(245,158,11,0.15);
+    padding: 10px 14px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.85rem; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--gold); text-align: left;
+  }
+  .orders-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    font-size: 0.9rem; color: var(--white);
+  }
+  .orders-table tr:hover td { background: rgba(245,158,11,0.05); }
+  .badge {
+    display: inline-block; padding: 3px 10px;
+    border-radius: 20px; font-size: 0.75rem; font-weight: 600;
+    letter-spacing: 1px; text-transform: uppercase;
+  }
+  .badge-shipped { background: rgba(16,185,129,0.2); color: #10b981; border: 1px solid #10b981; }
+  .badge-pending { background: rgba(245,158,11,0.2); color: var(--gold); border: 1px solid var(--gold); }
+  .badge-confirmed { background: rgba(59,130,246,0.2); color: #60a5fa; border: 1px solid #60a5fa; }
+
+  /* ===== EXPORTER PROFILES ===== */
+  .exporter-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1.5rem;
+  }
+  .exporter-card {
+    background: linear-gradient(135deg, rgba(13,31,60,0.95), rgba(10,22,40,0.98));
+    border: 1px solid rgba(245,158,11,0.2);
+    border-radius: 16px;
+    padding: 1.5rem;
+    transition: all 0.3s;
+    position: relative; overflow: hidden;
+  }
+  .exporter-card::before {
+    content: '';
+    position: absolute; top:0; left:0; right:0; height:2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  .exporter-card:hover {
+    border-color: var(--gold);
+    transform: translateY(-4px);
+    box-shadow: 0 15px 40px rgba(245,158,11,0.1);
+  }
+  .exp-avatar {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--ocean2), var(--gold));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem; font-weight: 700;
+    border: 2px solid var(--gold);
+    margin-bottom: 1rem;
+  }
+  .exp-name { font-weight: 700; font-size: 1rem; }
+  .exp-company { color: var(--gold); font-size: 0.85rem; margin-top: 2px; }
+  .exp-detail {
+    display: flex; align-items: center; gap: 6px;
+    color: var(--text-dim); font-size: 0.8rem; margin-top: 6px;
+  }
+  .stars-row { color: var(--gold); font-size: 0.85rem; margin: 8px 0; }
+  .btn-zoom {
+    background: linear-gradient(135deg, #2d8cff, #1a6acc);
+    color: white;
+    border: none; border-radius: 8px;
+    padding: 9px 16px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.9rem; letter-spacing: 1px; text-transform: uppercase;
+    cursor: pointer; width: 100%; margin-top: 1rem;
+    transition: all 0.2s;
+  }
+  .btn-zoom:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(45,140,255,0.4); }
+
+  /* ===== STATS PAGE ===== */
+  .charts-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 1.5rem; margin-bottom: 1.5rem;
+  }
+  @media(max-width: 768px) { .charts-grid { grid-template-columns: 1fr; } }
+  .chart-card {
+    background: linear-gradient(135deg, rgba(13,31,60,0.95), rgba(10,22,40,0.98));
+    border: 1px solid rgba(245,158,11,0.2);
+    border-radius: 16px;
+    padding: 1.5rem;
+  }
+  .chart-card h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1rem; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 1rem;
+  }
+  .heatmap-grid {
+    display: grid;
+    grid-template-columns: 80px repeat(6, 1fr);
+    gap: 4px;
+  }
+  .hm-header {
+    font-size: 0.7rem; color: var(--text-dim);
+    text-align: center; padding: 4px;
+    letter-spacing: 1px;
+  }
+  .hm-label {
+    font-size: 0.75rem; color: var(--white);
+    display: flex; align-items: center; padding: 4px;
+    font-weight: 600;
+  }
+  .hm-cell {
+    border-radius: 4px;
+    height: 36px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.7rem; font-weight: 600; color: rgba(255,255,255,0.9);
+    transition: transform 0.2s;
+    cursor: default;
+  }
+  .hm-cell:hover { transform: scale(1.05); }
+
+  /* ===== TOAST ===== */
+  #toast {
+    position: fixed; bottom: 2rem; right: 2rem; z-index: 9999;
+    background: linear-gradient(135deg, var(--ocean), var(--navy2));
+    border: 1px solid var(--gold);
+    border-radius: 12px;
+    padding: 14px 20px;
+    font-size: 0.9rem;
+    display: flex; align-items: center; gap: 10px;
+    min-width: 300px;
+    transform: translateX(400px); opacity: 0;
+    transition: all 0.4s ease;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+  }
+  #toast.show { transform: translateX(0); opacity: 1; }
+  #toast .toast-icon { font-size: 1.4rem; }
+
+  /* ===== MODAL ===== */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 500;
+    background: rgba(0,0,0,0.8); backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center;
+    display: none;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal-box {
+    background: linear-gradient(135deg, #0d1f3c, #0a1628);
+    border: 1px solid rgba(245,158,11,0.4);
+    border-radius: 20px;
+    padding: 2.5rem;
+    max-width: 440px; width: 90%;
+    text-align: center;
+    animation: fadeIn 0.3s ease;
+  }
+  .modal-box h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem; letter-spacing: 2px; color: var(--gold);
+    margin-bottom: 0.5rem;
+  }
+  .modal-box p { color: var(--text-dim); margin-bottom: 1.5rem; font-size: 0.95rem; }
+  .zoom-link {
+    background: linear-gradient(135deg, #2d8cff, #1a6acc);
+    color: white; border: none; border-radius: 10px;
+    padding: 14px 24px; width: 100%; margin-bottom: 1rem;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.1rem; letter-spacing: 2px; text-transform: uppercase;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .zoom-link:hover { box-shadow: 0 8px 25px rgba(45,140,255,0.5); }
+  .modal-close {
+    background: transparent; border: 1px solid rgba(255,255,255,0.2);
+    color: var(--text-dim); border-radius: 8px;
+    padding: 10px 20px; cursor: pointer; font-size: 0.9rem;
+    transition: all 0.2s;
+  }
+  .modal-close:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* ===== DIVIDER ===== */
+  .gold-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 2rem 0; opacity: 0.3;
+  }
+
+  /* ===== BREADCRUMB ===== */
+  .breadcrumb {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 0.8rem; color: var(--text-dim); margin-bottom: 1.5rem;
+    letter-spacing: 1px;
+  }
+  .breadcrumb span { color: var(--gold); }
+  .breadcrumb-sep { color: rgba(255,255,255,0.2); }
+
+  /* Stats number cards */
+  .stat-nums {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 1rem; margin-bottom: 2rem;
+  }
+  .stat-num-card {
+    background: linear-gradient(135deg, rgba(13,31,60,0.9), rgba(10,22,40,0.95));
+    border: 1px solid rgba(245,158,11,0.2);
+    border-radius: 12px; padding: 1.2rem;
+    text-align: center;
+  }
+  .stat-num-card .num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.2rem; color: var(--gold); letter-spacing: 2px;
+  }
+  .stat-num-card .label { font-size: 0.75rem; color: var(--text-dim); letter-spacing: 1px; }
+  .stat-num-card .change { font-size: 0.8rem; color: var(--success); margin-top: 4px; }
+</style>
+</head>
+<body>
+
+<!-- OCEAN BACKGROUND -->
+<div class="ocean-bg">
+  <div class="stars"></div>
+  <div class="grid-lines"></div>
+  <div class="ship-silhouette">🚢</div>
+  <div class="wave-container">
+    <div class="wave"></div>
+    <div class="wave wave2"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast">
+  <span class="toast-icon">✅</span>
+  <span id="toast-msg">Order submitted successfully!</span>
+</div>
+
+<!-- ZOOM MODAL -->
+<div class="modal-overlay" id="zoom-modal">
+  <div class="modal-box">
+    <div style="font-size:3rem;margin-bottom:0.5rem">📅</div>
+    <h3>Book Appointment</h3>
+    <p id="modal-exporter-name">Connecting you with the exporter via Zoom Meet</p>
+    <div style="background:rgba(45,140,255,0.1);border:1px solid rgba(45,140,255,0.3);border-radius:8px;padding:12px;margin-bottom:1.5rem;font-size:0.8rem;color:#60a5fa;font-family:monospace;">
+      zoom.us/j/trade-connect-<span id="zoom-id">847392610</span>
+    </div>
+    <button class="zoom-link" onclick="openZoom()">📹 Join Zoom Meeting</button>
+    <br>
+    <button class="modal-close" onclick="closeModal()">Close</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+
+  <!-- ==================== LANDING PAGE ==================== -->
+  <div id="page-landing" class="page active">
+    <div class="landing">
+      <div class="landing-hero">
+        <h1>⚓ Trade<span>Connect</span></h1>
+        <p>🌊 &nbsp; THE GLOBAL IMPORT · EXPORT MARKETPLACE &nbsp; 🌊</p>
+      </div>
+
+      <div class="role-cards">
+        <div class="role-card" id="card-exporter" onclick="selectRole('exporter')">
+          <div class="role-icon">🏭</div>
+          <h2>I am an Exporter</h2>
+          <p>Connect with importers worldwide and grow your business globally</p>
+        </div>
+        <div class="role-card" id="card-importer" onclick="selectRole('importer')">
+          <div class="role-icon">📦</div>
+          <h2>I am an Importer</h2>
+          <p>Source quality products from verified exporters around the world</p>
+        </div>
+      </div>
+
+      <!-- EXPORTER FORM -->
+      <div class="form-container" id="form-exporter">
+        <div class="form-title">🏭 &nbsp; Exporter Registration</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Full Name <span style="color:var(--text-dim);font-size:0.7rem">(max 10 chars)</span></label>
+            <input type="text" id="exp-name" placeholder="Your full name" maxlength="10" oninput="updateCharCount(this,'exp-name-count')"/>
+            <span id="exp-name-count" style="font-size:0.72rem;color:var(--text-dim);text-align:right">0/10</span>
+          </div>
+          <div class="form-group">
+            <label>Mobile Number <span style="color:var(--text-dim);font-size:0.7rem">(10 digits)</span></label>
+            <input type="tel" id="exp-mobile" placeholder="10-digit mobile number" maxlength="10" oninput="this.value=this.value.replace(/\D/g,'')"/>
+          </div>
+          <div class="form-group">
+            <label>Email Address <span style="color:var(--text-dim);font-size:0.7rem">(@gmail.com only)</span></label>
+            <input type="email" id="exp-email" placeholder="yourname@gmail.com"/>
+          </div>
+          <div class="form-group">
+            <label>Company Name</label>
+            <input type="text" id="exp-company" placeholder="Your company name"/>
+          </div>
+          <div class="form-group">
+            <label>License Number</label>
+            <input type="text" id="exp-license" placeholder="IEC/GST Number"/>
+          </div>
+          <div class="form-group">
+            <label>Pincode</label>
+            <input type="text" id="exp-pincode" placeholder="6-digit pincode"/>
+          </div>
+          <div class="form-group full">
+            <label>State</label>
+            <select id="exp-state">
+              <option value="">Select State</option>
+              <option>Andhra Pradesh</option><option>Gujarat</option>
+              <option>Karnataka</option><option>Kerala</option>
+              <option>Maharashtra</option><option>Punjab</option>
+              <option>Rajasthan</option><option>Tamil Nadu</option>
+              <option>Telangana</option><option>Uttar Pradesh</option>
+              <option>West Bengal</option><option>Delhi</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn-gold" onclick="registerUser('exporter')">🚢 Register as Exporter</button>
+      </div>
+
+      <!-- IMPORTER FORM -->
+      <div class="form-container" id="form-importer">
+        <div class="form-title">📦 &nbsp; Importer Registration</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Full Name <span style="color:var(--text-dim);font-size:0.7rem">(max 10 chars)</span></label>
+            <input type="text" id="imp-name" placeholder="Your full name" maxlength="10" oninput="updateCharCount(this,'imp-name-count')"/>
+            <span id="imp-name-count" style="font-size:0.72rem;color:var(--text-dim);text-align:right">0/10</span>
+          </div>
+          <div class="form-group">
+            <label>Mobile Number <span style="color:var(--text-dim);font-size:0.7rem">(10 digits)</span></label>
+            <input type="tel" id="imp-mobile" placeholder="10-digit mobile number" maxlength="10" oninput="this.value=this.value.replace(/\D/g,'')"/>
+          </div>
+          <div class="form-group">
+            <label>Email Address <span style="color:var(--text-dim);font-size:0.7rem">(@gmail.com only)</span></label>
+            <input type="email" id="imp-email" placeholder="yourname@gmail.com"/>
+          </div>
+          <div class="form-group">
+            <label>Company Name</label>
+            <input type="text" id="imp-company" placeholder="Your company name"/>
+          </div>
+          <div class="form-group full">
+            <label>License Number</label>
+            <input type="text" id="imp-license" placeholder="IEC/GST License Number"/>
+          </div>
+        </div>
+        <button class="btn-gold" onclick="registerUser('importer')">📦 Register as Importer</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ==================== EXPORTER DASHBOARD ==================== -->
+  <div id="page-exporter" class="page">
+    <nav class="navbar">
+      <div class="navbar-brand">⚓ Trade<span>Connect</span></div>
+      <div class="nav-links">
+        <button class="nav-btn active" onclick="switchTab('exp','home',this)">Home</button>
+        <button class="nav-btn" onclick="switchTab('exp','profile',this)">Profile</button>
+        <button class="nav-btn" onclick="switchTab('exp','stats',this)">Statistics</button>
+      </div>
+      <div class="nav-user">
+        <div class="nav-avatar" id="exp-nav-avatar">RK</div>
+        <span id="exp-nav-name">Exporter</span>
+      </div>
+    </nav>
+
+    <div class="dashboard">
+      <!-- HOME TAB -->
+      <div id="exp-tab-home" class="dash-content">
+        <div class="section-title">Select Export Category</div>
+        <div class="section-sub">Choose the type of goods you want to export</div>
+        <div class="cat-grid" style="max-width:500px">
+          <div class="cat-card" onclick="selectExpCat('agri',this)">
+            <div class="icon">🌾</div>
+            <h3>Agriculture Goods</h3>
+            <p>Rice, Wheat, Spices & more</p>
+          </div>
+          <div class="cat-card" onclick="selectExpCat('mfg',this)">
+            <div class="icon">🏭</div>
+            <h3>Manufacture Goods</h3>
+            <p>Soaps, Electronics & more</p>
+          </div>
+        </div>
+        <div class="gold-divider"></div>
+
+        <!-- Agriculture subcategories -->
+        <div id="agri-sub" style="display:none">
+          <div class="breadcrumb">Category <span class="breadcrumb-sep">/</span> <span>Agriculture Goods</span></div>
+          <div class="section-title" style="font-size:1.4rem">Select Product</div>
+          <div class="cat-grid">
+            <div class="cat-card" onclick="selectProduct('Paddy',this)"><div class="icon">🌾</div><h3>Paddy</h3></div>
+            <div class="cat-card" onclick="selectProduct('Wheat',this)"><div class="icon">🌿</div><h3>Wheat</h3></div>
+            <div class="cat-card" onclick="selectProduct('Spices',this)"><div class="icon">🌶️</div><h3>Spices</h3></div>
+            <div class="cat-card" onclick="selectProduct('Cotton',this)"><div class="icon">🪴</div><h3>Cotton</h3></div>
+            <div class="cat-card" onclick="selectProduct('Sugarcane',this)"><div class="icon">🎋</div><h3>Sugarcane</h3></div>
+          </div>
+        </div>
+
+        <!-- Manufacture subcategories -->
+        <div id="mfg-sub" style="display:none">
+          <div class="breadcrumb">Category <span class="breadcrumb-sep">/</span> <span>Manufacture Goods</span></div>
+          <div class="section-title" style="font-size:1.4rem">Select Product</div>
+          <div class="cat-grid">
+            <div class="cat-card" onclick="selectProduct('Soaps',this)"><div class="icon">🧼</div><h3>Soaps</h3></div>
+            <div class="cat-card" onclick="selectProduct('Pens',this)"><div class="icon">🖊️</div><h3>Pens</h3></div>
+            <div class="cat-card" onclick="selectProduct('Mobiles',this)"><div class="icon">📱</div><h3>Mobiles</h3></div>
+            <div class="cat-card" onclick="selectProduct('Batteries',this)"><div class="icon">🔋</div><h3>Batteries</h3></div>
+            <div class="cat-card" onclick="selectProduct('Textiles',this)"><div class="icon">🧵</div><h3>Textiles</h3></div>
+          </div>
+        </div>
+
+        <!-- Order Form -->
+        <div class="order-form" id="exp-order-form">
+          <h3>📦 Export Order — <span id="selected-product-name">Paddy</span></h3>
+          <div class="form-group" style="margin-bottom:1rem">
+            <label>Quantity</label>
+            <input type="text" id="order-qty" placeholder="e.g. 500 tons"/>
+          </div>
+
+          <!-- Product Image Upload -->
+          <div class="form-group" style="margin-bottom:1rem">
+            <label>Product Image <span style="color:var(--text-dim);font-size:0.7rem">(shown to importers)</span></label>
+            <div id="product-img-upload-area"
+              onclick="document.getElementById('product-img-input').click()"
+              style="border:2px dashed rgba(245,158,11,0.4);border-radius:10px;padding:1.2rem;text-align:center;cursor:pointer;transition:all 0.2s;background:rgba(245,158,11,0.03);"
+              onmouseenter="this.style.borderColor='var(--gold)';this.style.background='rgba(245,158,11,0.07)'"
+              onmouseleave="this.style.borderColor='rgba(245,158,11,0.4)';this.style.background='rgba(245,158,11,0.03)'">
+              <div id="product-img-preview" style="display:none;margin-bottom:0.5rem">
+                <img id="product-img-thumb" src="" alt="Product" style="width:120px;height:90px;object-fit:cover;border-radius:8px;border:2px solid var(--gold)"/>
+              </div>
+              <div id="product-img-placeholder">
+                <div style="font-size:2rem;margin-bottom:6px">📸</div>
+                <div style="font-size:0.85rem;color:var(--text-dim)">Click to upload product image</div>
+                <div style="font-size:0.72rem;color:rgba(148,163,184,0.6);margin-top:4px">JPG, PNG supported</div>
+              </div>
+              <input type="file" id="product-img-input" accept="image/*" style="display:none" onchange="handleProductImageUpload(this)"/>
+            </div>
+          </div>
+
+          <!-- Paddy-specific -->
+          <div id="paddy-extras">
+            <div class="form-group" style="margin-bottom:1rem">
+              <label>Type of Rice</label>
+              <select id="rice-type">
+                <option value="">Select rice type</option>
+                <option>Basmati</option><option>Sona Masuri</option>
+                <option>Jasmine</option><option>Brown Rice</option><option>IR-36</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:1rem">
+            <label>Export Destination</label>
+            <select id="order-dest">
+              <option value="">Select country</option>
+              <option>USA</option><option>Canada</option><option>China</option>
+              <option>Australia</option><option>UAE</option><option>UK</option>
+              <option>Germany</option><option>Japan</option><option>Singapore</option>
+            </select>
+          </div>
+          <button class="btn-gold" onclick="submitOrder()">🚢 Submit Export Order</button>
+        </div>
+      </div>
+
+      <!-- PROFILE TAB -->
+      <div id="exp-tab-profile" class="dash-content" style="display:none">
+        <div class="section-title">My Profile</div>
+        <div class="section-sub">Manage your exporter profile and view your orders</div>
+        <div class="profile-card">
+          <div class="profile-avatar-section">
+            <div class="profile-avatar-big" id="exp-profile-avatar" onclick="document.getElementById('avatar-upload').click()">
+              <span id="exp-avatar-initials">RK</span>
+              <input type="file" id="avatar-upload" accept="image/*" style="display:none" onchange="uploadAvatar(this,'exp-profile-avatar','exp-avatar-initials')"/>
+            </div>
+            <div>
+              <div style="font-size:1.2rem;font-weight:700" id="exp-profile-fullname">Rajesh Kumar</div>
+              <div style="color:var(--gold);font-size:0.85rem;margin-top:4px">⭐ Verified Exporter</div>
+              <div style="color:var(--text-dim);font-size:0.8rem;margin-top:4px">Member since 2024</div>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Full Name</label>
+              <input type="text" id="profile-name" placeholder="Full name"/>
+            </div>
+            <div class="form-group">
+              <label>Company</label>
+              <input type="text" id="profile-company" placeholder="Company name"/>
+            </div>
+            <div class="form-group">
+              <label>License Number</label>
+              <input type="text" id="profile-license" placeholder="License number"/>
+            </div>
+            <div class="form-group">
+              <label>Pincode</label>
+              <input type="text" id="profile-pincode" placeholder="Pincode"/>
+            </div>
+            <div class="form-group full">
+              <label>State</label>
+              <input type="text" id="profile-state" placeholder="State"/>
+            </div>
+          </div>
+          <button class="btn-gold" onclick="saveProfile()" style="max-width:200px;margin-top:1rem">💾 Save Profile</button>
+        </div>
+
+        <div class="gold-divider"></div>
+        <div class="section-title" style="font-size:1.5rem">My Orders</div>
+        <div style="overflow-x:auto;margin-top:1rem">
+          <table class="orders-table">
+            <thead>
+              <tr>
+                <th>#</th><th>Product</th><th>Quantity</th>
+                <th>Destination</th><th>Date</th><th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="orders-tbody">
+              <tr>
+                <td>1</td><td>Basmati Rice</td><td>500 tons</td>
+                <td>🇺🇸 USA</td><td>2025-01-15</td>
+                <td><span class="badge badge-shipped">Shipped</span></td>
+              </tr>
+              <tr>
+                <td>2</td><td>Soaps</td><td>10,000 units</td>
+                <td>🇨🇦 Canada</td><td>2025-02-01</td>
+                <td><span class="badge badge-pending">Pending</span></td>
+              </tr>
+              <tr>
+                <td>3</td><td>Cotton</td><td>200 tons</td>
+                <td>🇦🇺 Australia</td><td>2025-02-10</td>
+                <td><span class="badge badge-confirmed">Confirmed</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- STATS TAB -->
+      <div id="exp-tab-stats" class="dash-content" style="display:none">
+        <div class="section-title">Global Trade Statistics</div>
+        <div class="section-sub">Import & Export trends from 2020 to 2025 (in Billion USD)</div>
+        <div class="stat-nums">
+          <div class="stat-num-card"><div class="num">$210B</div><div class="label">USA 2025</div><div class="change">↑ 7.7%</div></div>
+          <div class="stat-num-card"><div class="num">$142B</div><div class="label">Canada 2025</div><div class="change">↑ 9.2%</div></div>
+          <div class="stat-num-card"><div class="num">$115B</div><div class="label">Australia 2025</div><div class="change">↑ 11.6%</div></div>
+          <div class="stat-num-card"><div class="num">467B</div><div class="label">Total Trade</div><div class="change">↑ 8.8%</div></div>
+        </div>
+        <div class="charts-grid">
+          <div class="chart-card" style="grid-column:1/-1">
+            <h3>📈 Yearly Export Trends (2020–2025)</h3>
+            <canvas id="lineChart" height="80"></canvas>
+          </div>
+          <div class="chart-card">
+            <h3>📊 Top Exported Goods by Country</h3>
+            <canvas id="barChart" height="150"></canvas>
+          </div>
+          <div class="chart-card">
+            <h3>🌡️ Trade Volume Heat Map</h3>
+            <div id="heatmap"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== IMPORTER DASHBOARD ==================== -->
+  <div id="page-importer" class="page">
+    <nav class="navbar">
+      <div class="navbar-brand">⚓ Trade<span>Connect</span></div>
+      <div class="nav-links">
+        <button class="nav-btn active" onclick="switchTab('imp','home',this)">Home</button>
+        <button class="nav-btn" onclick="switchTab('imp','profile',this)">Profile</button>
+        <button class="nav-btn" onclick="switchTab('imp','stats',this)">Statistics</button>
+      </div>
+      <div class="nav-user">
+        <div class="nav-avatar" id="imp-nav-avatar">JD</div>
+        <span id="imp-nav-name">Importer</span>
+      </div>
+    </nav>
+
+    <div class="dashboard">
+      <!-- HOME TAB -->
+      <div id="imp-tab-home" class="dash-content">
+        <div class="section-title">Select Country to Import From</div>
+        <div class="section-sub">Choose your source country and product category</div>
+        <div class="cat-grid" style="max-width:600px">
+          <div class="cat-card" onclick="selectImpCountry('India',this)">
+            <div class="icon">🇮🇳</div><h3>India</h3><p>Agriculture & Manufacturing hub</p>
+          </div>
+          <div class="cat-card" onclick="selectImpCountry('Canada',this)">
+            <div class="icon">🇨🇦</div><h3>Canada</h3><p>Premium goods & resources</p>
+          </div>
+          <div class="cat-card" onclick="selectImpCountry('USA',this)">
+            <div class="icon">🇺🇸</div><h3>USA</h3><p>Technology & manufactured goods</p>
+          </div>
+        </div>
+
+        <div id="imp-category-section" style="display:none">
+          <div class="gold-divider"></div>
+          <div class="breadcrumb">Country <span class="breadcrumb-sep">/</span> <span id="imp-selected-country">India</span></div>
+          <div class="section-title" style="font-size:1.4rem">Select Product Category</div>
+          <div class="cat-grid" style="max-width:400px">
+            <div class="cat-card" onclick="showExporters('agriculture',this)">
+              <div class="icon">🌾</div><h3>Agriculture Goods</h3>
+            </div>
+            <div class="cat-card" onclick="showExporters('manufacture',this)">
+              <div class="icon">🏭</div><h3>Manufacture Goods</h3>
+            </div>
+          </div>
+        </div>
+
+        <div id="imp-exporters-section" style="display:none">
+          <div class="gold-divider"></div>
+          <div class="breadcrumb">
+            Country <span class="breadcrumb-sep">/</span>
+            <span id="imp-bc-country">India</span>
+            <span class="breadcrumb-sep">/</span>
+            <span id="imp-bc-cat">Agriculture</span>
+          </div>
+          <div class="section-title" style="font-size:1.4rem">Available Exporters</div>
+          <div class="section-sub">Click "Book Appointment" to connect via Zoom Meet</div>
+          <div class="exporter-grid" id="exporter-grid"></div>
+        </div>
+      </div>
+
+      <!-- PROFILE TAB -->
+      <div id="imp-tab-profile" class="dash-content" style="display:none">
+        <div class="section-title">My Profile</div>
+        <div class="section-sub">Manage your importer profile and view your orders</div>
+        <div class="profile-card">
+          <div class="profile-avatar-section">
+            <div class="profile-avatar-big" onclick="document.getElementById('imp-avatar-upload').click()">
+              <span id="imp-avatar-initials">JD</span>
+              <input type="file" id="imp-avatar-upload" accept="image/*" style="display:none" onchange="uploadAvatar(this,null,'imp-avatar-initials')"/>
+            </div>
+            <div>
+              <div style="font-size:1.2rem;font-weight:700" id="imp-profile-fullname">John Doe</div>
+              <div style="color:var(--gold);font-size:0.85rem;margin-top:4px">📦 Verified Importer</div>
+              <div style="color:var(--text-dim);font-size:0.8rem;margin-top:4px">Member since 2024</div>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Full Name</label>
+              <input type="text" id="imp-profile-name" placeholder="Full name"/>
+            </div>
+            <div class="form-group">
+              <label>Company</label>
+              <input type="text" id="imp-profile-company" placeholder="Company name"/>
+            </div>
+            <div class="form-group full">
+              <label>License Number</label>
+              <input type="text" id="imp-profile-license" placeholder="License number"/>
+            </div>
+          </div>
+          <button class="btn-gold" onclick="showToast('✅','Profile saved successfully!')" style="max-width:200px;margin-top:1rem">💾 Save Profile</button>
+        </div>
+        <div class="gold-divider"></div>
+        <div class="section-title" style="font-size:1.5rem">My Orders</div>
+        <div style="overflow-x:auto;margin-top:1rem">
+          <table class="orders-table">
+            <thead>
+              <tr><th>#</th><th>Product</th><th>From</th><th>Quantity</th><th>Date</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>Basmati Rice</td><td>🇮🇳 India</td><td>300 tons</td><td>2025-01-20</td><td><span class="badge badge-confirmed">Confirmed</span></td></tr>
+              <tr><td>2</td><td>Mobiles</td><td>🇮🇳 India</td><td>5,000 units</td><td>2025-02-05</td><td><span class="badge badge-pending">Pending</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- STATS TAB (same as exporter) -->
+      <div id="imp-tab-stats" class="dash-content" style="display:none">
+        <div class="section-title">Global Trade Statistics</div>
+        <div class="section-sub">Import & Export trends from 2020 to 2025 (in Billion USD)</div>
+        <div class="stat-nums">
+          <div class="stat-num-card"><div class="num">$210B</div><div class="label">USA 2025</div><div class="change">↑ 7.7%</div></div>
+          <div class="stat-num-card"><div class="num">$142B</div><div class="label">Canada 2025</div><div class="change">↑ 9.2%</div></div>
+          <div class="stat-num-card"><div class="num">$115B</div><div class="label">Australia 2025</div><div class="change">↑ 11.6%</div></div>
+          <div class="stat-num-card"><div class="num">467B</div><div class="label">Total Trade</div><div class="change">↑ 8.8%</div></div>
+        </div>
+        <div class="charts-grid">
+          <div class="chart-card" style="grid-column:1/-1">
+            <h3>📈 Yearly Import Trends (2020–2025)</h3>
+            <canvas id="lineChart2" height="80"></canvas>
+          </div>
+          <div class="chart-card">
+            <h3>📊 Top Imported Goods by Country</h3>
+            <canvas id="barChart2" height="150"></canvas>
+          </div>
+          <div class="chart-card">
+            <h3>🌡️ Trade Volume Heat Map</h3>
+            <div id="heatmap2"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- #app -->
+
+<script>
+// ===== STATE =====
+let currentRole = null;
+let selectedExpCategory = null;
+let selectedProduct = null;
+let statsChartsInit = { exp: false, imp: false };
+let productImageBase64 = null; // stores uploaded product image
+
+// Live exporter profile — filled when exporter registers & submits an order
+const liveExporterProfile = {
+  name: '', company: '', license: '', state: '', initials: '',
+  avatarSrc: null, productImg: null, speciality: '', category: '', rating: 5.0
+};
+
+// ===== MOCK EXPORTER DATA (shown until live profile is submitted) =====
+const EXPORTERS = [
+  { id:1, name:"Rajesh Kumar", company:"GoldenGrain Exports", speciality:"Paddy - Basmati",
+    license:"LIC****1234", state:"Punjab", rating:4.8, avatar:"RK", category:"agriculture", productImg: null },
+  { id:2, name:"Priya Sharma", company:"SpiceRoute Ltd", speciality:"Spices - Turmeric",
+    license:"LIC****5678", state:"Kerala", rating:4.6, avatar:"PS", category:"agriculture", productImg: null },
+  { id:3, name:"Mohammed Ali", company:"TechExport Co", speciality:"Mobiles - Samsung",
+    license:"LIC****9012", state:"Maharashtra", rating:4.7, avatar:"MA", category:"manufacture", productImg: null },
+  { id:4, name:"Sunita Patel", company:"CleanCare Exports", speciality:"Soaps - Herbal",
+    license:"LIC****3456", state:"Gujarat", rating:4.5, avatar:"SP", category:"manufacture", productImg: null },
+];
+
+// ===== ROLE SELECTION =====
+function selectRole(role) {
+  document.querySelectorAll('.role-card').forEach(c => c.classList.remove('selected'));
+  document.querySelectorAll('.form-container').forEach(f => f.classList.remove('show'));
+  document.getElementById('card-' + role).classList.add('selected');
+  document.getElementById('form-' + role).classList.add('show');
+  document.getElementById('form-' + role).scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  currentRole = role;
+}
+
+// ===== REGISTER =====
+function registerUser(role) {
+  let valid = true;
+  const fields = role === 'exporter'
+    ? ['exp-name','exp-mobile','exp-email','exp-company','exp-license','exp-pincode','exp-state']
+    : ['imp-name','imp-mobile','imp-email','imp-company','imp-license'];
+
+  // Clear previous errors
+  fields.forEach(id => document.getElementById(id).classList.remove('error'));
+
+  const nameId    = role === 'exporter' ? 'exp-name'   : 'imp-name';
+  const mobileId  = role === 'exporter' ? 'exp-mobile' : 'imp-mobile';
+  const emailId   = role === 'exporter' ? 'exp-email'  : 'imp-email';
+
+  const nameEl   = document.getElementById(nameId);
+  const mobileEl = document.getElementById(mobileId);
+  const emailEl  = document.getElementById(emailId);
+
+  // ── 1. Check all fields are filled ──
+  fields.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el.value.trim()) { el.classList.add('error'); valid = false; }
+  });
+  if (!valid) { showToast('❌', 'Please fill all required fields'); return; }
+
+  // ── 2. Name: max 10 characters ──
+  const nameVal = nameEl.value.trim();
+  if (nameVal.length > 10) {
+    nameEl.classList.add('error');
+    showToast('❌', 'Name must be 10 characters or fewer');
+    return;
+  }
+
+  // ── 3. Mobile: exactly 10 digits, no letters ──
+  const mobileVal = mobileEl.value.trim().replace(/\s/g, '');
+  if (!/^\d{10}$/.test(mobileVal)) {
+    mobileEl.classList.add('error');
+    showToast('❌', 'Mobile number must be exactly 10 digits');
+    return;
+  }
+
+  // ── 4. Email: must end with @gmail.com ──
+  const emailVal = emailEl.value.trim();
+  if (!emailVal.toLowerCase().endsWith('@gmail.com')) {
+    emailEl.classList.add('error');
+    showToast('❌', 'Email must be a valid @gmail.com address');
+    return;
+  }
+
+  // ── All valid — proceed ──
+  const company  = document.getElementById(role === 'exporter' ? 'exp-company' : 'imp-company').value;
+  const initials = nameVal.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+
+  if (role === 'exporter') {
+    // Save into live profile
+    liveExporterProfile.name     = nameVal;
+    liveExporterProfile.company  = company;
+    liveExporterProfile.license  = document.getElementById('exp-license').value;
+    liveExporterProfile.state    = document.getElementById('exp-state').value;
+    liveExporterProfile.initials = initials;
+
+    document.getElementById('exp-nav-avatar').textContent       = initials;
+    document.getElementById('exp-nav-name').textContent         = nameVal;
+    document.getElementById('exp-avatar-initials').textContent  = initials;
+    document.getElementById('exp-profile-fullname').textContent = nameVal;
+    document.getElementById('profile-name').value               = nameVal;
+    document.getElementById('profile-company').value            = company;
+    document.getElementById('profile-license').value            = liveExporterProfile.license;
+    document.getElementById('profile-state').value              = liveExporterProfile.state;
+    showPage('exporter');
+  } else {
+    // Save importer name globally so exporter profile page can show it
+    window._importerName = nameVal;
+
+    document.getElementById('imp-nav-avatar').textContent       = initials;
+    document.getElementById('imp-nav-name').textContent         = nameVal;
+    document.getElementById('imp-avatar-initials').textContent  = initials;
+    document.getElementById('imp-profile-fullname').textContent = nameVal;
+    document.getElementById('imp-profile-name').value           = nameVal;
+    document.getElementById('imp-profile-company').value        = company;
+
+    // ── Push importer name into exporter profile page ──
+    const expProfileFullname = document.getElementById('exp-profile-fullname');
+    const expProfileInput    = document.getElementById('profile-name');
+    const expNavName         = document.getElementById('exp-nav-name');
+    const expInitialsEl      = document.getElementById('exp-avatar-initials');
+    const expNavAvatar       = document.getElementById('exp-nav-avatar');
+
+    if (expProfileFullname) expProfileFullname.textContent = nameVal;
+    if (expProfileInput)    expProfileInput.value          = nameVal;
+    if (expNavName)         expNavName.textContent         = nameVal;
+    if (expInitialsEl)      expInitialsEl.textContent      = initials;
+    if (expNavAvatar)       expNavAvatar.textContent       = initials;
+
+    showPage('importer');
+  }
+  showToast('✅', `Welcome, ${nameVal}! Registration successful.`);
+}
+
+// ===== PAGE NAVIGATION =====
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ===== TAB SWITCHING =====
+function switchTab(dashboard, tab, btn) {
+  const prefix = dashboard === 'exp' ? 'exp' : 'imp';
+  ['home','profile','stats'].forEach(t => {
+    document.getElementById(prefix + '-tab-' + t).style.display = 'none';
+  });
+  document.getElementById(prefix + '-tab-' + tab).style.display = 'block';
+
+  document.querySelectorAll(`#page-${dashboard === 'exp' ? 'exporter' : 'importer'} .nav-btn`)
+    .forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  if (tab === 'stats') {
+    setTimeout(() => initCharts(dashboard), 100);
+  }
+  window.scrollTo(0,0);
+}
+
+// ===== EXPORTER CATEGORY =====
+function selectExpCat(cat, el) {
+  document.querySelectorAll('#exp-tab-home .cat-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedExpCategory = cat;
+
+  document.getElementById('agri-sub').style.display = 'none';
+  document.getElementById('mfg-sub').style.display = 'none';
+  document.getElementById('exp-order-form').classList.remove('show');
+
+  if (cat === 'agri') document.getElementById('agri-sub').style.display = 'block';
+  else document.getElementById('mfg-sub').style.display = 'block';
+}
+
+function selectProduct(product, el) {
+  document.querySelectorAll('#agri-sub .cat-card, #mfg-sub .cat-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedProduct = product;
+  document.getElementById('selected-product-name').textContent = product;
+  document.getElementById('paddy-extras').style.display = product === 'Paddy' ? 'block' : 'none';
+  document.getElementById('exp-order-form').classList.add('show');
+  document.getElementById('exp-order-form').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function submitOrder() {
+  const qty = document.getElementById('order-qty').value;
+  const dest = document.getElementById('order-dest').value;
+  if (!qty || !dest) { showToast('❌','Please fill quantity and destination'); return; }
+
+  // Determine category from selected category
+  const cat = selectedExpCategory === 'agri' ? 'agriculture' : 'manufacture';
+
+  // Save product image and details into liveExporterProfile
+  liveExporterProfile.productImg = productImageBase64;
+  liveExporterProfile.speciality = selectedProduct + (document.getElementById('rice-type')?.value ? ' - ' + document.getElementById('rice-type').value : '');
+  liveExporterProfile.category   = cat;
+
+  // Remove any existing live entry then push fresh one
+  const existingIdx = EXPORTERS.findIndex(e => e.id === 'live');
+  if (existingIdx !== -1) EXPORTERS.splice(existingIdx, 1);
+
+  EXPORTERS.unshift({
+    id: 'live',
+    name:       liveExporterProfile.name     || 'You',
+    company:    liveExporterProfile.company  || 'Your Company',
+    speciality: liveExporterProfile.speciality,
+    license:    liveExporterProfile.license  ? liveExporterProfile.license.slice(0,3) + '****' + liveExporterProfile.license.slice(-2) : 'LIC****XX',
+    state:      liveExporterProfile.state    || 'India',
+    rating:     5.0,
+    avatar:     liveExporterProfile.initials || '??',
+    avatarSrc:  liveExporterProfile.avatarSrc,
+    category:   cat,
+    productImg: liveExporterProfile.productImg,
+    isLive:     true
+  });
+
+  showToast('🚢', `${selectedProduct} order to ${dest} submitted! Your profile is now visible to importers.`);
+  document.getElementById('order-qty').value = '';
+  document.getElementById('order-dest').value = '';
+  document.getElementById('product-img-input').value = '';
+  document.getElementById('product-img-preview').style.display = 'none';
+  document.getElementById('product-img-placeholder').style.display = 'block';
+  productImageBase64 = null;
+  document.getElementById('exp-order-form').classList.remove('show');
+}
+
+function saveProfile() {
+  showToast('✅','Profile saved successfully!');
+}
+
+// ===== IMPORTER FLOW =====
+function selectImpCountry(country, el) {
+  document.querySelectorAll('#imp-tab-home .cat-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('imp-selected-country').textContent = country;
+  document.getElementById('imp-bc-country').textContent = country;
+  document.getElementById('imp-category-section').style.display = 'block';
+  document.getElementById('imp-exporters-section').style.display = 'none';
+}
+
+function showExporters(category, el) {
+  document.querySelectorAll('#imp-category-section .cat-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  const catLabel = category === 'agriculture' ? 'Agriculture Goods' : 'Manufacture Goods';
+  document.getElementById('imp-bc-cat').textContent = catLabel;
+  document.getElementById('imp-exporters-section').style.display = 'block';
+
+  const filtered = EXPORTERS.filter(e => e.category === category);
+  const grid = document.getElementById('exporter-grid');
+
+  grid.innerHTML = filtered.map(exp => {
+    // Avatar: real photo or initials badge
+    const avatarHTML = exp.avatarSrc
+      ? `<div class="exp-avatar" style="overflow:hidden;padding:0">
+           <img src="${exp.avatarSrc}" style="width:100%;height:100%;object-fit:cover;border-radius:50%"/>
+         </div>`
+      : `<div class="exp-avatar">${exp.avatar}</div>`;
+
+    // Live badge for the registered exporter
+    const liveBadge = exp.isLive
+      ? `<span style="background:rgba(16,185,129,0.2);color:#10b981;border:1px solid #10b981;border-radius:20px;font-size:0.65rem;padding:2px 8px;letter-spacing:1px;font-weight:700;">🟢 LIVE</span>`
+      : '';
+
+    // Product image section
+    const productImgHTML = exp.productImg
+      ? `<div style="margin-top:0.8rem;border-radius:10px;overflow:hidden;border:1px solid rgba(245,158,11,0.3)">
+           <img src="${exp.productImg}" alt="Product" style="width:100%;height:130px;object-fit:cover;display:block"/>
+           <div style="font-size:0.72rem;color:var(--text-dim);padding:5px 8px;background:rgba(0,0,0,0.3);text-align:center">📦 Product Image</div>
+         </div>`
+      : '';
+
+    return `
+    <div class="exporter-card">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:0.8rem">
+        ${avatarHTML}
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <div class="exp-name">${exp.name}</div>
+            ${liveBadge}
+          </div>
+          <div class="exp-company">${exp.company}</div>
+        </div>
+      </div>
+      <div class="exp-detail">🏷️ ${exp.speciality}</div>
+      <div class="exp-detail">🔑 ${exp.license}</div>
+      <div class="exp-detail">📍 ${exp.state}, India</div>
+      <div class="stars-row">${renderStars(exp.rating)} <span style="color:var(--text-dim);font-size:0.75rem">(${exp.rating})</span></div>
+      ${productImgHTML}
+      <div style="height:1px;background:rgba(245,158,11,0.15);margin:0.8rem 0"></div>
+      <button class="btn-zoom" onclick="openZoomModal('${exp.name}')">
+        📅 Book Appointment
+      </button>
+    </div>
+  `}).join('');
+
+  document.getElementById('imp-exporters-section').scrollIntoView({ behavior: 'smooth' });
+}
+
+function renderStars(rating) {
+  const full = Math.floor(rating);
+  const half = rating % 1 >= 0.5 ? 1 : 0;
+  const empty = 5 - full - half;
+  return '⭐'.repeat(full) + (half ? '✨' : '') + '☆'.repeat(empty);
+}
+
+// ===== ZOOM MODAL =====
+function openZoomModal(exporterName) {
+  document.getElementById('modal-exporter-name').textContent = `Connecting you with ${exporterName} via Zoom Meet`;
+  document.getElementById('zoom-id').textContent = Math.floor(Math.random() * 900000000 + 100000000);
+  document.getElementById('zoom-modal').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('zoom-modal').classList.remove('show');
+}
+
+function openZoom() {
+  showToast('📹', 'Launching Zoom Meeting... Opening in new tab');
+  window.open('https://zoom.us', '_blank');
+  closeModal();
+}
+
+// ===== PRODUCT IMAGE UPLOAD =====
+function handleProductImageUpload(input) {
+  if (input.files && input.files[0]) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      productImageBase64 = e.target.result;
+      document.getElementById('product-img-thumb').src = productImageBase64;
+      document.getElementById('product-img-preview').style.display = 'block';
+      document.getElementById('product-img-placeholder').style.display = 'none';
+      showToast('📸', 'Product image uploaded! It will appear on your exporter card.');
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+
+// ===== AVATAR UPLOAD =====
+function uploadAvatar(input, containerEl, initialsEl) {
+  if (input.files && input.files[0]) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const imgSrc = e.target.result;
+      // Save into live profile if this is the exporter avatar
+      if (containerEl === 'exp-profile-avatar') {
+        liveExporterProfile.avatarSrc = imgSrc;
+        // Update any live entry already in EXPORTERS
+        const live = EXPORTERS.find(ex => ex.id === 'live');
+        if (live) live.avatarSrc = imgSrc;
+      }
+      const container = containerEl ? document.getElementById(containerEl) : input.parentElement;
+      const initials = document.getElementById(initialsEl);
+      initials.style.display = 'none';
+      const img = container.querySelector('img') || document.createElement('img');
+      img.src = imgSrc;
+      img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%';
+      container.appendChild(img);
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+
+// ===== TOAST =====
+function showToast(icon, msg) {
+  const toast = document.getElementById('toast');
+  const toastMsg = document.getElementById('toast-msg');
+  const toastIcon = toast.querySelector('.toast-icon');
+  toastIcon.textContent = icon;
+  toastMsg.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3500);
+}
+
+// ===== CHARTS =====
+function initCharts(dashboard) {
+  if (statsChartsInit[dashboard]) return;
+  statsChartsInit[dashboard] = true;
+
+  const suffix = dashboard === 'imp' ? '2' : '';
+  const years = [2020, 2021, 2022, 2023, 2024, 2025];
+  const usaData = [120, 145, 160, 178, 195, 210];
+  const canadaData = [80, 92, 105, 118, 130, 142];
+  const ausData = [60, 72, 85, 91, 103, 115];
+
+  // Line Chart
+  const lineCtx = document.getElementById('lineChart' + suffix);
+  if (lineCtx) {
+    new Chart(lineCtx, {
+      type: 'line',
+      data: {
+        labels: years,
+        datasets: [
+          { label: '🇺🇸 USA', data: usaData, borderColor: '#f59e0b', backgroundColor: 'rgba(245,158,11,0.08)', tension: 0.4, pointBackgroundColor: '#f59e0b', pointRadius: 5 },
+          { label: '🇨🇦 Canada', data: canadaData, borderColor: '#60a5fa', backgroundColor: 'rgba(96,165,250,0.08)', tension: 0.4, pointBackgroundColor: '#60a5fa', pointRadius: 5 },
+          { label: '🇦🇺 Australia', data: ausData, borderColor: '#34d399', backgroundColor: 'rgba(52,211,153,0.08)', tension: 0.4, pointBackgroundColor: '#34d399', pointRadius: 5 },
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { labels: { color: '#94a3b8', font: { family: 'Barlow' } } } },
+        scales: {
+          x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+          y: { ticks: { color: '#94a3b8', callback: v => '$' + v + 'B' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+        }
+      }
+    });
+  }
+
+  // Bar Chart
+  const barCtx = document.getElementById('barChart' + suffix);
+  if (barCtx) {
+    new Chart(barCtx, {
+      type: 'bar',
+      data: {
+        labels: ['Basmati Rice', 'Spices', 'Cotton', 'Mobiles', 'Soaps'],
+        datasets: [
+          { label: 'USA', data: [40, 25, 20, 35, 15], backgroundColor: 'rgba(245,158,11,0.7)' },
+          { label: 'Canada', data: [30, 18, 15, 20, 12], backgroundColor: 'rgba(96,165,250,0.7)' },
+          { label: 'Australia', data: [20, 15, 12, 18, 10], backgroundColor: 'rgba(52,211,153,0.7)' },
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { labels: { color: '#94a3b8' } } },
+        scales: {
+          x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.05)' } },
+          y: { ticks: { color: '#94a3b8', callback: v => '$' + v + 'B' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+        }
+      }
+    });
+  }
+
+  // Heat Map
+  const hmId = 'heatmap' + suffix;
+  const hmEl = document.getElementById(hmId);
+  if (hmEl) {
+    const countries = ['🇺🇸 USA', '🇨🇦 Canada', '🇦🇺 Australia'];
+    const allData = { '🇺🇸 USA': usaData, '🇨🇦 Canada': canadaData, '🇦🇺 Australia': ausData };
+    const maxVal = 210;
+    let html = '<div class="heatmap-grid">';
+    html += '<div class="hm-header"></div>';
+    years.forEach(y => html += `<div class="hm-header">${y}</div>`);
+    countries.forEach(country => {
+      html += `<div class="hm-label">${country}</div>`;
+      allData[country].forEach(val => {
+        const intensity = val / maxVal;
+        const r = Math.round(245 * intensity);
+        const g = Math.round(158 * intensity);
+        const b = Math.round(11 * intensity + 60 * (1 - intensity));
+        html += `<div class="hm-cell" style="background:rgba(${r},${g},${b},${0.3 + intensity * 0.6})" title="${val}B USD">$${val}B</div>`;
+      });
+    });
+    html += '</div>';
+    hmEl.innerHTML = html;
+  }
+}
+
+// ===== CHAR COUNTER FOR NAME FIELDS =====
+function updateCharCount(input, counterId) {
+  const len  = input.value.length;
+  const span = document.getElementById(counterId);
+  if (!span) return;
+  span.textContent = len + '/10';
+  span.style.color = len >= 10 ? 'var(--danger)' : len >= 8 ? 'var(--gold)' : 'var(--text-dim)';
+}
+</script>
+</body>
+</html>
