@@ -4,7 +4,7 @@ export default function Landing({ onLogin }) {
     const [role, setRole] = useState(null); // 'exporter' | 'importer'
     const [mode, setMode] = useState('login'); // 'login' | 'register'
     const [formData, setFormData] = useState({
-        name: '', mobile: '', email: '', company: '', license: '', pincode: '', state: ''
+        name: '', mobile: '', email: '', password: '', company: '', license: '', pincode: '', state: ''
     });
 
     const handleChange = (e) => {
@@ -14,7 +14,7 @@ export default function Landing({ onLogin }) {
     const handleAuth = async () => {
         try {
             const endpoint = mode === 'login' ? 'login' : 'register';
-            const res = await fetch(`http://localhost:5000/api/${endpoint}`, {
+            const res = await fetch(`/api/${endpoint}`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ role, ...formData })
@@ -68,6 +68,10 @@ export default function Landing({ onLogin }) {
                                     <label>Email Address</label>
                                     <input type="email" name="email" placeholder="yourname@gmail.com" onChange={handleChange} />
                                 </div>
+                                <div className="form-group full">
+                                    <label>Password</label>
+                                    <input type="password" name="password" placeholder="Enter your password" onChange={handleChange} />
+                                </div>
                             </>
                         ) : (
                             <>
@@ -82,6 +86,10 @@ export default function Landing({ onLogin }) {
                                 <div className="form-group">
                                     <label>Email Address</label>
                                     <input type="email" name="email" placeholder="yourname@gmail.com" onChange={handleChange} />
+                                </div>
+                                <div className="form-group">
+                                    <label>Password</label>
+                                    <input type="password" name="password" placeholder="Create a password" onChange={handleChange} />
                                 </div>
                                 <div className="form-group">
                                     <label>Company Name</label>
@@ -133,6 +141,10 @@ export default function Landing({ onLogin }) {
                                     <label>Email Address</label>
                                     <input type="email" name="email" placeholder="yourname@gmail.com" onChange={handleChange} />
                                 </div>
+                                <div className="form-group full">
+                                    <label>Password</label>
+                                    <input type="password" name="password" placeholder="Enter your password" onChange={handleChange} />
+                                </div>
                             </>
                         ) : (
                             <>
@@ -147,6 +159,10 @@ export default function Landing({ onLogin }) {
                                 <div className="form-group">
                                     <label>Email Address</label>
                                     <input type="email" name="email" placeholder="yourname@gmail.com" onChange={handleChange} />
+                                </div>
+                                <div className="form-group">
+                                    <label>Password</label>
+                                    <input type="password" name="password" placeholder="Create a password" onChange={handleChange} />
                                 </div>
                                 <div className="form-group">
                                     <label>Company Name</label>

@@ -6,11 +6,14 @@ import {
     PointElement,
     LineElement,
     BarElement,
+    ArcElement,
     Title,
     Tooltip,
     Legend,
 } from 'chart.js';
-import { Bar, Line } from 'react-chartjs-2';
+import { Bar, Line, Pie } from 'react-chartjs-2';
+import ShipmentProcess from './ShipmentProcess';
+import Resources from './Resources';
 
 ChartJS.register(
     CategoryScale,
@@ -18,6 +21,7 @@ ChartJS.register(
     PointElement,
     LineElement,
     BarElement,
+    ArcElement,
     Title,
     Tooltip,
     Legend
@@ -32,16 +36,18 @@ export default function ExporterDashboard({ user }) {
     const [orders, setOrders] = useState([]);
     const [stats, setStats] = useState(null);
     const [incomingRequests, setIncomingRequests] = useState([]);
+    const [meetings, setMeetings] = useState([]);
 
     useEffect(() => {
         if (activeTab === 'profile') fetchOrders();
         if (activeTab === 'requests') fetchRequests();
         if (activeTab === 'stats') fetchStats();
+        if (activeTab === 'meetings') fetchMeetings();
     }, [activeTab]);
 
     const fetchOrders = async () => {
         try {
-            const res = await fetch('http://localhost:5000/api/orders');
+            const res = await fetch(`/api/orders?t=${Date.now()}`);
             setOrders(await res.json());
         } catch (e) {
             console.error('Failed to fetch orders');
@@ -50,7 +56,7 @@ export default function ExporterDashboard({ user }) {
 
     const fetchStats = async () => {
         try {
-            const res = await fetch('http://localhost:5000/api/stats');
+            const res = await fetch(`/api/stats?t=${Date.now()}`);
             setStats(await res.json());
         } catch (e) {
             console.error('Failed to fetch stats');
@@ -59,16 +65,25 @@ export default function ExporterDashboard({ user }) {
 
     const fetchRequests = async () => {
         try {
-            const res = await fetch(`http://localhost:5000/api/import_requests/exporter/${user.id}`);
+            const res = await fetch(`/api/import_requests/exporter/${user.id}?t=${Date.now()}`);
             setIncomingRequests(await res.json());
         } catch (e) {
             console.error('Failed to fetch requests');
         }
     };
 
+    const fetchMeetings = async () => {
+        try {
+            const res = await fetch(`/api/meetings/exporter/${user.id}?t=${Date.now()}`);
+            setMeetings(await res.json());
+        } catch (e) {
+            console.error('Failed to fetch meetings');
+        }
+    };
+
     const handleRequestAction = async (reqId, status) => {
         try {
-            await fetch(`http://localhost:5000/api/import_request/${reqId}/status`, {
+            await fetch(`/api/import_request/${reqId}/status`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ status })
@@ -83,7 +98,7 @@ export default function ExporterDashboard({ user }) {
         e.preventDefault();
         const qty = e.target.qty.value;
         try {
-            await fetch('http://localhost:5000/api/submit_order', {
+            await fetch('/api/submit_order', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ product: selectedProduct, qty, exporterId: user.id })
@@ -99,9 +114,12 @@ export default function ExporterDashboard({ user }) {
         <div>
             <div className="nav-links" style={{ justifyContent: 'center', marginTop: '70px', display: 'flex' }}>
                 <button className={`nav-btn ${activeTab === 'home' ? 'active' : ''}`} onClick={() => setActiveTab('home')}>Home</button>
-                <button className={`nav-btn ${activeTab === 'profile' ? 'active' : ''}`} onClick={() => setActiveTab('profile')}>Profile</button>
-                <button className={`nav-btn ${activeTab === 'requests' ? 'active' : ''}`} onClick={() => setActiveTab('requests')}>Incoming Requests</button>
-                <button className={`nav-btn ${activeTab === 'stats' ? 'active' : ''}`} onClick={() => setActiveTab('stats')}>Statistics</button>
+                <button className={`nav-btn ${activeTab === 'profile' ? 'active' : ''}`} onClick={() => { setActiveTab('profile'); fetchOrders(); }}>Profile</button>
+                <button className={`nav-btn ${activeTab === 'requests' ? 'active' : ''}`} onClick={() => { setActiveTab('requests'); fetchRequests(); }}>Incoming Requests</button>
+                <button className={`nav-btn ${activeTab === 'meetings' ? 'active' : ''}`} onClick={() => { setActiveTab('meetings'); fetchMeetings(); }}>📅 Meetings</button>
+                <button className={`nav-btn ${activeTab === 'shipment' ? 'active' : ''}`} onClick={() => setActiveTab('shipment')}>Shipment Process</button>
+                <button className={`nav-btn ${activeTab === 'stats' ? 'active' : ''}`} onClick={() => { setActiveTab('stats'); fetchStats(); }}>Statistics</button>
+                <button className={`nav-btn ${activeTab === 'resources' ? 'active' : ''}`} onClick={() => setActiveTab('resources')}>📚 Resources</button>
             </div>
 
             <div className="dashboard">
@@ -273,37 +291,123 @@ export default function ExporterDashboard({ user }) {
 
                 {activeTab === 'stats' && stats && (
                     <div className="dash-content">
-                        <div className="section-title">Export Statistics (2020-2025)</div>
-                        <div className="section-sub">Data analysis and heat maps of global trade</div>
+                        <div className="section-title">Global Trade Analytics (2020-2025)</div>
+                        <div className="section-sub">Comprehensive overview of your export performance and metrics</div>
 
-                        <div className="charts-grid">
-                            <div className="chart-card">
-                                <h3>Export Volume by Country</h3>
+                        <div className="stats-cards-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1.5rem', marginBottom: '2rem' }}>
+                            <div className="profile-card" style={{ textAlign: 'center', padding: '1.5rem', borderTop: '4px solid var(--gold)' }}>
+                                <h4 style={{ margin: '0 0 0.5rem', color: 'var(--text-dim)' }}>Total Exports</h4>
+                                <div style={{ fontSize: '2rem', fontWeight: 'bold', color: 'var(--gold)' }}>$2.4M</div>
+                            </div>
+                            <div className="profile-card" style={{ textAlign: 'center', padding: '1.5rem', borderTop: '4px solid #3b82f6' }}>
+                                <h4 style={{ margin: '0 0 0.5rem', color: 'var(--text-dim)' }}>Active Markets</h4>
+                                <div style={{ fontSize: '2rem', fontWeight: 'bold', color: '#3b82f6' }}>3</div>
+                            </div>
+                            <div className="profile-card" style={{ textAlign: 'center', padding: '1.5rem', borderTop: '4px solid #10b981' }}>
+                                <h4 style={{ margin: '0 0 0.5rem', color: 'var(--text-dim)' }}>Top Product</h4>
+                                <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#10b981', paddingTop: '0.3rem' }}>Textiles</div>
+                            </div>
+                        </div>
+
+                        <div className="charts-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', gap: '2rem' }}>
+                            <div className="chart-card" style={{ background: 'var(--surface-light)', borderRadius: '12px', padding: '1.5rem', border: '1px solid var(--border)' }}>
+                                <h3 style={{ marginBottom: '1.5rem' }}>Export Volume by Country (Trends)</h3>
                                 <Line
                                     data={{
                                         labels: stats.years,
                                         datasets: [
-                                            { label: 'USA', data: stats.USA, borderColor: '#3b82f6', tension: 0.4 },
-                                            { label: 'Canada', data: stats.Canada, borderColor: '#10b981', tension: 0.4 },
-                                            { label: 'Australia', data: stats.Australia, borderColor: '#f59e0b', tension: 0.4 }
+                                            { label: 'USA', data: stats.USA, borderColor: '#3b82f6', tension: 0.4, borderWidth: 3 },
+                                            { label: 'Canada', data: stats.Canada, borderColor: '#10b981', tension: 0.4, borderWidth: 3 },
+                                            { label: 'Australia', data: stats.Australia, borderColor: '#f59e0b', tension: 0.4, borderWidth: 3 }
                                         ]
                                     }}
                                     options={{ responsive: true, color: '#fff', scales: { x: { ticks: { color: '#94a3b8' } }, y: { ticks: { color: '#94a3b8' } } } }}
                                 />
                             </div>
-                            <div className="chart-card">
-                                <h3>Popular Commodities</h3>
-                                <Bar
-                                    data={{
-                                        labels: stats.goods.labels,
-                                        datasets: [
-                                            { label: 'Exports', data: stats.goods.USA.map((val, idx) => val + stats.goods.Canada[idx] + stats.goods.Australia[idx]), backgroundColor: '#f59e0b' }
-                                        ]
-                                    }}
-                                    options={{ responsive: true, color: '#fff', scales: { x: { ticks: { color: '#94a3b8' } }, y: { ticks: { color: '#94a3b8' } } } }}
-                                />
+
+                            <div className="chart-card" style={{ background: 'var(--surface-light)', borderRadius: '12px', padding: '1.5rem', border: '1px solid var(--border)' }}>
+                                <h3 style={{ marginBottom: '1.5rem' }}>Market Distribution</h3>
+                                <div style={{ maxHeight: '300px', display: 'flex', justifyContent: 'center' }}>
+                                    <Pie
+                                        data={{
+                                            labels: ['USA', 'Canada', 'Australia'],
+                                            datasets: [{
+                                                data: [
+                                                    stats.USA.reduce((a, b) => a + b, 0),
+                                                    stats.Canada.reduce((a, b) => a + b, 0),
+                                                    stats.Australia.reduce((a, b) => a + b, 0)
+                                                ],
+                                                backgroundColor: ['#3b82f6', '#10b981', '#f59e0b'],
+                                                borderWidth: 0
+                                            }]
+                                        }}
+                                        options={{ responsive: true, maintainAspectRatio: false, color: '#fff', plugins: { legend: { position: 'right', labels: { color: '#fff' } } } }}
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="chart-card" style={{ gridColumn: '1 / -1', background: 'var(--surface-light)', borderRadius: '12px', padding: '1.5rem', border: '1px solid var(--border)' }}>
+                                <h3 style={{ marginBottom: '1.5rem' }}>Popular Commodities Exported</h3>
+                                <div style={{ height: '300px' }}>
+                                    <Bar
+                                        data={{
+                                            labels: stats.goods.labels,
+                                            datasets: [
+                                                {
+                                                    label: 'Total Export Volume',
+                                                    data: stats.goods.USA.map((val, idx) => val + stats.goods.Canada[idx] + stats.goods.Australia[idx]),
+                                                    backgroundColor: 'rgba(245, 158, 11, 0.8)',
+                                                    borderRadius: 6
+                                                }
+                                            ]
+                                        }}
+                                        options={{ responsive: true, maintainAspectRatio: false, color: '#fff', scales: { x: { ticks: { color: '#94a3b8' } }, y: { ticks: { color: '#94a3b8' } } } }}
+                                    />
+                                </div>
                             </div>
                         </div>
+                    </div>
+                )}
+
+                {activeTab === 'shipment' && (
+                    <div className="dash-content">
+                        <ShipmentProcess exporterId={user.id} />
+                    </div>
+                )}
+
+                {activeTab === 'meetings' && (
+                    <div className="dash-content">
+                        <div className="section-title">📅 Scheduled Meetings</div>
+                        <div className="section-sub">Upcoming meetings with importers</div>
+                        <div className="profile-card">
+                            {meetings.length === 0 ? (
+                                <p style={{ textAlign: 'center', color: 'var(--text-dim)', padding: '2rem' }}>No meetings scheduled yet. Accept an incoming request so the importer can schedule a meet.</p>
+                            ) : (
+                                meetings.map(meet => (
+                                    <div key={meet.id} style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,215,0,0.15)', borderRadius: '12px', padding: '1.5rem', marginBottom: '1rem' }}>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem' }}>
+                                            <div>
+                                                <h3 style={{ color: 'var(--gold)', marginBottom: '0.3rem' }}>Meet with {meet.importer_name}</h3>
+                                                <p style={{ color: 'var(--text-dim)', margin: '0 0 0.5rem' }}>Product: <strong style={{ color: '#fff' }}>{meet.product}</strong></p>
+                                                <p style={{ margin: '0' }}>📅 <strong>{meet.date}</strong> &nbsp; 🕐 <strong>{meet.time}</strong></p>
+                                                {meet.notes && <p style={{ color: 'var(--text-dim)', marginTop: '0.5rem', fontStyle: 'italic' }}>"{meet.notes}"</p>}
+                                            </div>
+                                            <div style={{ background: 'rgba(255,215,0,0.08)', border: '1px solid rgba(255,215,0,0.3)', borderRadius: '10px', padding: '1rem', minWidth: '200px' }}>
+                                                <div style={{ color: 'var(--gold)', fontWeight: '700', marginBottom: '0.5rem' }}>📞 Importer Contact</div>
+                                                <div style={{ fontSize: '0.9rem', marginBottom: '0.3rem' }}>📧 {meet.importer_email}</div>
+                                                <div style={{ fontSize: '0.9rem' }}>📱 {meet.importer_phone}</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))
+                            )}
+                        </div>
+                    </div>
+                )}
+
+                {activeTab === 'resources' && (
+                    <div className="dash-content">
+                        <Resources />
                     </div>
                 )}
             </div>

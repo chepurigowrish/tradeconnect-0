@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react';
+import ImporterShipmentProcess from './ImporterShipmentProcess';
+import Resources from './Resources';
 
 export default function ImporterDashboard({ user }) {
     const [step, setStep] = useState(1);
@@ -9,18 +11,22 @@ export default function ImporterDashboard({ user }) {
 
     const [activeTab, setActiveTab] = useState('browse');
     const [myRequests, setMyRequests] = useState([]);
+    const [myMeetings, setMyMeetings] = useState([]);
+    const [schedulingRequest, setSchedulingRequest] = useState(null);
 
     useEffect(() => {
         if (activeTab === 'requests') {
             fetchMyRequests();
         } else if (category && activeTab === 'browse') {
             fetchExporters();
+        } else if (activeTab === 'meetings') {
+            fetchMyMeetings();
         }
     }, [category, activeTab]);
 
     const fetchExporters = async () => {
         try {
-            const res = await fetch(`http://localhost:5000/api/exporters?category=${category}`);
+            const res = await fetch(`/api/exporters?category=${category}&t=${Date.now()}`);
             setExporters(await res.json());
         } catch (e) {
             console.error('Failed to fetch exporters', e);
@@ -29,10 +35,19 @@ export default function ImporterDashboard({ user }) {
 
     const fetchMyRequests = async () => {
         try {
-            const res = await fetch(`http://localhost:5000/api/import_requests/importer/${user.id}`);
+            const res = await fetch(`/api/import_requests/importer/${user.id}?t=${Date.now()}`);
             setMyRequests(await res.json());
         } catch (e) {
             console.error('Failed to fetch requests', e);
+        }
+    };
+
+    const fetchMyMeetings = async () => {
+        try {
+            const res = await fetch(`/api/meetings/importer/${user.id}?t=${Date.now()}`);
+            setMyMeetings(await res.json());
+        } catch (e) {
+            console.error('Failed to fetch meetings', e);
         }
     };
 
@@ -46,17 +61,16 @@ export default function ImporterDashboard({ user }) {
 
     const handleSendRequest = async (e) => {
         e.preventDefault();
-        const product = e.target.product.value;
         const qty = e.target.qty.value;
         try {
-            await fetch('http://localhost:5000/api/import_request', {
+            await fetch('/api/import_request', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     importerId: user.id,
                     exporterId: selectedExporter.id,
                     importerName: user.name,
-                    product,
+                    product: selectedExporter.product,
                     qty
                 })
             });
@@ -67,11 +81,44 @@ export default function ImporterDashboard({ user }) {
         }
     };
 
+    const handleScheduleMeet = async (e) => {
+        e.preventDefault();
+        const date = e.target.date.value;
+        const time = e.target.time.value;
+        const notes = e.target.notes.value;
+        try {
+            const res = await fetch('/api/schedule_meet', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    requestId: schedulingRequest.id,
+                    date,
+                    time,
+                    notes
+                })
+            });
+            const data = await res.json();
+            if (data.success) {
+                alert('Meeting scheduled successfully!');
+                setSchedulingRequest(null);
+                setActiveTab('meetings');
+                fetchMyMeetings();
+            } else {
+                alert(data.message || 'Failed to schedule meeting');
+            }
+        } catch (e) {
+            alert('Failed to schedule meeting');
+        }
+    };
+
     return (
         <div>
             <div className="nav-links" style={{ justifyContent: 'center', marginTop: '70px', display: 'flex' }}>
-                <button className={`nav-btn ${activeTab === 'browse' ? 'active' : ''}`} onClick={() => setActiveTab('browse')}>Browse Exporters</button>
-                <button className={`nav-btn ${activeTab === 'requests' ? 'active' : ''}`} onClick={() => setActiveTab('requests')}>My Requests</button>
+                <button className={`nav-btn ${activeTab === 'browse' ? 'active' : ''}`} onClick={() => { setActiveTab('browse'); if (category) fetchExporters(); }}>Browse Exporters</button>
+                <button className={`nav-btn ${activeTab === 'requests' ? 'active' : ''}`} onClick={() => { setActiveTab('requests'); fetchMyRequests(); }}>My Requests</button>
+                <button className={`nav-btn ${activeTab === 'meetings' ? 'active' : ''}`} onClick={() => { setActiveTab('meetings'); fetchMyMeetings(); }}>📅 Meetings</button>
+                <button className={`nav-btn ${activeTab === 'shipment' ? 'active' : ''}`} onClick={() => setActiveTab('shipment')}>Shipment Process</button>
+                <button className={`nav-btn ${activeTab === 'resources' ? 'active' : ''}`} onClick={() => setActiveTab('resources')}>📚 Resources</button>
             </div>
 
             <div className="dashboard">
@@ -145,18 +192,19 @@ export default function ImporterDashboard({ user }) {
                                 <thead>
                                     <tr>
                                         <th>Request ID</th>
-                                        <th>Exporter ID</th>
+                                        <th>Exporter</th>
                                         <th>Product</th>
                                         <th>Quantity</th>
                                         <th>Status</th>
                                         <th>Date</th>
+                                        <th>Action</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     {myRequests.map(req => (
                                         <tr key={req.id}>
                                             <td>#{req.id}</td>
-                                            <td>{req.exporter_id}</td>
+                                            <td>{req.exporter_name || `Exporter #${req.exporter_id}`}</td>
                                             <td>{req.product}</td>
                                             <td>{req.qty}</td>
                                             <td>
@@ -165,16 +213,68 @@ export default function ImporterDashboard({ user }) {
                                                 </span>
                                             </td>
                                             <td>{req.date}</td>
+                                            <td>
+                                                {req.status === 'Accepted' && (
+                                                    <button
+                                                        onClick={() => setSchedulingRequest(req)}
+                                                        style={{ padding: '4px 10px', background: 'var(--gold)', color: '#000', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: '600', fontSize: '12px', whiteSpace: 'nowrap' }}>
+                                                        📅 Schedule Meet
+                                                    </button>
+                                                )}
+                                            </td>
                                         </tr>
                                     ))}
-                                    {myRequests.length === 0 && <tr><td colSpan="6">No requests sent yet.</td></tr>}
+                                    {myRequests.length === 0 && <tr><td colSpan="7">No requests sent yet.</td></tr>}
                                 </tbody>
                             </table>
                         </div>
                     </div>
                 )}
+
+                {activeTab === 'meetings' && (
+                    <div className="dash-content">
+                        <div className="section-title">📅 Scheduled Meetings</div>
+                        <div className="section-sub">Your upcoming meetings with exporters</div>
+                        <div className="profile-card">
+                            {myMeetings.length === 0 ? (
+                                <p style={{ textAlign: 'center', color: 'var(--text-dim)', padding: '2rem' }}>No meetings scheduled yet. Accept a request and schedule a meet!</p>
+                            ) : (
+                                myMeetings.map(meet => (
+                                    <div key={meet.id} style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,215,0,0.15)', borderRadius: '12px', padding: '1.5rem', marginBottom: '1rem' }}>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem' }}>
+                                            <div>
+                                                <h3 style={{ color: 'var(--gold)', marginBottom: '0.3rem' }}>Meet with {meet.exporter_name}</h3>
+                                                <p style={{ color: 'var(--text-dim)', margin: '0 0 0.5rem' }}>Product: <strong style={{ color: '#fff' }}>{meet.product}</strong></p>
+                                                <p style={{ margin: '0' }}>📅 <strong>{meet.date}</strong> &nbsp; 🕐 <strong>{meet.time}</strong></p>
+                                                {meet.notes && <p style={{ color: 'var(--text-dim)', marginTop: '0.5rem', fontStyle: 'italic' }}>"{meet.notes}"</p>}
+                                            </div>
+                                            <div style={{ background: 'rgba(255,215,0,0.08)', border: '1px solid rgba(255,215,0,0.3)', borderRadius: '10px', padding: '1rem', minWidth: '200px' }}>
+                                                <div style={{ color: 'var(--gold)', fontWeight: '700', marginBottom: '0.5rem' }}>📞 Exporter Contact</div>
+                                                <div style={{ fontSize: '0.9rem', marginBottom: '0.3rem' }}>📧 {meet.exporter_email}</div>
+                                                <div style={{ fontSize: '0.9rem' }}>📱 {meet.exporter_phone}</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))
+                            )}
+                        </div>
+                    </div>
+                )}
+
+                {activeTab === 'shipment' && (
+                    <div className="dash-content">
+                        <ImporterShipmentProcess importerId={user.id} />
+                    </div>
+                )}
+
+                {activeTab === 'resources' && (
+                    <div className="dash-content">
+                        <Resources />
+                    </div>
+                )}
             </div>
 
+            {/* Send Import Request Modal */}
             {selectedExporter && (
                 <div className="modal-overlay show" style={{ display: 'flex' }}>
                     <div className="modal-box" style={{ maxWidth: '500px' }}>
@@ -183,9 +283,11 @@ export default function ImporterDashboard({ user }) {
                         <p>Requesting goods from <strong>{selectedExporter.name}</strong> ({selectedExporter.company})</p>
 
                         <form onSubmit={handleSendRequest} style={{ textAlign: 'left', marginTop: '1.5rem' }}>
-                            <div className="form-group" style={{ marginBottom: '1rem' }}>
-                                <label>Product Name</label>
-                                <input type="text" name="product" placeholder="e.g. Basmati Rice" required />
+                            <div className="form-group" style={{ marginBottom: '0.75rem' }}>
+                                <label style={{ color: 'var(--text-dim)', fontSize: '0.9rem' }}>Product</label>
+                                <div style={{ padding: '10px', background: 'rgba(255,255,255,0.05)', borderRadius: '8px', color: 'var(--gold)', fontWeight: '600' }}>
+                                    {selectedExporter.product}
+                                </div>
                             </div>
                             <div className="form-group" style={{ marginBottom: '1.5rem' }}>
                                 <label>Quantity Required</label>
@@ -195,6 +297,37 @@ export default function ImporterDashboard({ user }) {
                         </form>
                         <br />
                         <button className="modal-close" onClick={closeRequestModal}>Cancel</button>
+                    </div>
+                </div>
+            )}
+
+            {/* Schedule a Meet Modal */}
+            {schedulingRequest && (
+                <div className="modal-overlay show" style={{ display: 'flex' }}>
+                    <div className="modal-box" style={{ maxWidth: '520px' }}>
+                        <div style={{ fontSize: '3rem', marginBottom: '0.5rem' }}>📅</div>
+                        <h3>Schedule a Meeting</h3>
+                        <p>Meeting with <strong>{schedulingRequest.exporter_name}</strong> regarding <strong style={{ color: 'var(--gold)' }}>{schedulingRequest.product}</strong></p>
+
+                        <form onSubmit={handleScheduleMeet} style={{ textAlign: 'left', marginTop: '1.5rem' }}>
+                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
+                                <div className="form-group">
+                                    <label>Date</label>
+                                    <input type="date" name="date" required min={new Date().toISOString().split('T')[0]} />
+                                </div>
+                                <div className="form-group">
+                                    <label>Time</label>
+                                    <input type="time" name="time" required />
+                                </div>
+                            </div>
+                            <div className="form-group" style={{ marginBottom: '1.5rem' }}>
+                                <label>Notes (optional)</label>
+                                <input type="text" name="notes" placeholder="e.g. Discuss shipping terms" />
+                            </div>
+                            <button type="submit" className="btn-gold" style={{ marginTop: '0' }}>Confirm Meeting</button>
+                        </form>
+                        <br />
+                        <button className="modal-close" onClick={() => setSchedulingRequest(null)}>Cancel</button>
                     </div>
                 </div>
             )}
