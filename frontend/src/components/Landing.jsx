@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { auth, googleProvider } from '../firebase';
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword, signInWithPopup } from 'firebase/auth';
 
 export default function Landing({ onLogin }) {
     const [role, setRole] = useState(null); // 'exporter' | 'importer'
@@ -13,21 +15,76 @@ export default function Landing({ onLogin }) {
 
     const handleAuth = async () => {
         try {
-            const endpoint = mode === 'login' ? 'login' : 'register';
-            const res = await fetch(`/api/${endpoint}`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ role, ...formData })
-            });
-            const data = await res.json();
-            if (data.success) {
-                onLogin(data.user);
+            if (mode === 'login') {
+                const userCredential = await signInWithEmailAndPassword(auth, formData.email, formData.password);
+                const uid = userCredential.user.uid;
+                
+                const res = await fetch(`http://127.0.0.1:5000/api/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ role, uid })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    onLogin(data.user);
+                } else {
+                    alert(data.message || 'Server profile sync failed');
+                }
             } else {
-                alert(data.message || 'Authentication failed');
+                const userCredential = await createUserWithEmailAndPassword(auth, formData.email, formData.password);
+                const uid = userCredential.user.uid;
+
+                const res = await fetch(`http://127.0.0.1:5000/api/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ role, uid, ...formData })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    onLogin(data.user);
+                } else {
+                    alert(data.message || 'Server profile creation failed');
+                }
             }
         } catch (err) {
             console.error(err);
-            alert('Failed to connect to the backend server.');
+            alert(err.message || 'Authentication failed');
+        }
+    };
+
+    const handleGoogleAuth = async () => {
+        try {
+            const result = await signInWithPopup(auth, googleProvider);
+            const user = result.user;
+            const uid = user.uid;
+            
+            // First try to login
+            let res = await fetch(`http://127.0.0.1:5000/api/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ role, uid })
+            });
+            let data = await res.json();
+            
+            if (data.success) {
+                onLogin(data.user);
+            } else {
+                // If login fails (user doesn't exist), register them automatically
+                res = await fetch(`http://127.0.0.1:5000/api/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ role, uid, name: user.displayName, email: user.email, company: 'Google Auth User', license: '', state: '', pincode: '', mobile: '' })
+                });
+                data = await res.json();
+                if (data.success) {
+                    onLogin(data.user);
+                } else {
+                    alert(data.message || 'Server Google registration failed');
+                }
+            }
+        } catch (err) {
+            console.error(err);
+            alert(err.message || 'Google Auth failed');
         }
     };
 
@@ -121,6 +178,9 @@ export default function Landing({ onLogin }) {
                     <button className="btn-gold" onClick={handleAuth}>
                         🚢 {mode === 'login' ? 'Login as Exporter' : 'Register as Exporter'}
                     </button>
+                    <button className="btn-gold" style={{marginTop: '10px', background: '#db4437', color: 'white', border: 'none'}} onClick={handleGoogleAuth}>
+                        🌐 Sign in with Google
+                    </button>
                 </div>
             )}
 
@@ -177,6 +237,9 @@ export default function Landing({ onLogin }) {
                     </div>
                     <button className="btn-gold" onClick={handleAuth}>
                         📦 {mode === 'login' ? 'Login as Importer' : 'Register as Importer'}
+                    </button>
+                    <button className="btn-gold" style={{marginTop: '10px', background: '#db4437', color: 'white', border: 'none'}} onClick={handleGoogleAuth}>
+                        🌐 Sign in with Google
                     </button>
                 </div>
             )}

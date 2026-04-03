@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import ImporterShipmentProcess from './ImporterShipmentProcess';
+import Tariffs from './Tariffs';
 import Resources from './Resources';
 
 export default function ImporterDashboard({ user }) {
@@ -26,7 +26,7 @@ export default function ImporterDashboard({ user }) {
 
     const fetchExporters = async () => {
         try {
-            const res = await fetch(`/api/exporters?category=${category}&t=${Date.now()}`);
+            const res = await fetch(`http://127.0.0.1:5000/api/exporters?category=${category}&t=${Date.now()}`);
             setExporters(await res.json());
         } catch (e) {
             console.error('Failed to fetch exporters', e);
@@ -35,7 +35,7 @@ export default function ImporterDashboard({ user }) {
 
     const fetchMyRequests = async () => {
         try {
-            const res = await fetch(`/api/import_requests/importer/${user.id}?t=${Date.now()}`);
+            const res = await fetch(`http://127.0.0.1:5000/api/import_requests/importer/${user.id}?t=${Date.now()}`);
             setMyRequests(await res.json());
         } catch (e) {
             console.error('Failed to fetch requests', e);
@@ -44,7 +44,7 @@ export default function ImporterDashboard({ user }) {
 
     const fetchMyMeetings = async () => {
         try {
-            const res = await fetch(`/api/meetings/importer/${user.id}?t=${Date.now()}`);
+            const res = await fetch(`http://127.0.0.1:5000/api/meetings/importer/${user.id}?t=${Date.now()}`);
             setMyMeetings(await res.json());
         } catch (e) {
             console.error('Failed to fetch meetings', e);
@@ -63,7 +63,7 @@ export default function ImporterDashboard({ user }) {
         e.preventDefault();
         const qty = e.target.qty.value;
         try {
-            await fetch('/api/import_request', {
+            await fetch('http://127.0.0.1:5000/api/import_request', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -87,7 +87,7 @@ export default function ImporterDashboard({ user }) {
         const time = e.target.time.value;
         const notes = e.target.notes.value;
         try {
-            const res = await fetch('/api/schedule_meet', {
+            const res = await fetch('http://127.0.0.1:5000/api/schedule_meet', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -117,7 +117,7 @@ export default function ImporterDashboard({ user }) {
                 <button className={`nav-btn ${activeTab === 'browse' ? 'active' : ''}`} onClick={() => { setActiveTab('browse'); if (category) fetchExporters(); }}>Browse Exporters</button>
                 <button className={`nav-btn ${activeTab === 'requests' ? 'active' : ''}`} onClick={() => { setActiveTab('requests'); fetchMyRequests(); }}>My Requests</button>
                 <button className={`nav-btn ${activeTab === 'meetings' ? 'active' : ''}`} onClick={() => { setActiveTab('meetings'); fetchMyMeetings(); }}>📅 Meetings</button>
-                <button className={`nav-btn ${activeTab === 'shipment' ? 'active' : ''}`} onClick={() => setActiveTab('shipment')}>Shipment Process</button>
+                <button className={`nav-btn ${activeTab === 'tariffs' ? 'active' : ''}`} onClick={() => setActiveTab('tariffs')}>Tariffs</button>
                 <button className={`nav-btn ${activeTab === 'resources' ? 'active' : ''}`} onClick={() => setActiveTab('resources')}>📚 Resources</button>
             </div>
 
@@ -261,9 +261,9 @@ export default function ImporterDashboard({ user }) {
                     </div>
                 )}
 
-                {activeTab === 'shipment' && (
+                {activeTab === 'tariffs' && (
                     <div className="dash-content">
-                        <ImporterShipmentProcess importerId={user.id} />
+                        <Tariffs importerId={user.id} />
                     </div>
                 )}
 

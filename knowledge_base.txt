@@ -1,0 +1,6 @@
+TradeConnect is a B2B platform.
+It connects Importers and Exporters securely.
+Exporters can list products and accept requests.
+Importers can browse products and send Import Requests.
+It uses Firebase for security.
+TradeConnect does not handle payments directly.

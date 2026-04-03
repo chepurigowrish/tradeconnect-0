@@ -1,22 +1,106 @@
-# Logs
-logs
+# ==============================================
+# SECURITY - NEVER COMMIT THESE
+# ==============================================
+# Firebase Service Account Key (contains private key!)
+frontend/serviceAccountKey.json
+serviceAccountKey.json
+*serviceAccountKey*.json
+
+# Environment variable files (contain API keys/secrets)
+.env
+.env.local
+.env.*.local
+frontend/.env
+frontend/.env.local
+
+# ==============================================
+# PYTHON
+# ==============================================
+# Virtual environments
+env/
+venv/
+.venv/
+ENV/
+
+# Bytecode cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+*.pyo
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Unit test / coverage
+.pytest_cache/
+htmlcov/
+.coverage
+*.cover
+
+# ==============================================
+# DATABASE & GENERATED FILES
+# ==============================================
+*.db
+*.sqlite
+*.sqlite3
+heritage.db
+
+# Result/temp files
+api_results.json
+result.txt
 *.log
+
+# ==============================================
+# NODE / FRONTEND
+# ==============================================
+node_modules/
+frontend/node_modules/
+
+# Build output
+frontend/dist/
+frontend/dist-ssr/
+dist/
+dist-ssr/
+
+# npm/yarn logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
+# Local env files
 *.local
 
-# Editor directories and files
+# ==============================================
+# EDITOR & OS FILES
+# ==============================================
+# VS Code
 .vscode/*
 !.vscode/extensions.json
-.idea
+
+# JetBrains IDEs
+.idea/
+
+# macOS
 .DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Linux
+*~
+
+# Misc
 *.suo
 *.ntvs*
 *.njsproj

@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Royal Heritage | India</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* --- 1. THEME VARIABLES --- */
+        :root {
+            --gold: #d4af37;
+            --gold-glow: 0 0 15px rgba(212, 175, 55, 0.4);
+            --royal-bg: #0b0f19;
+            --card-bg: #151b2b;
+            --text-main: #f8fafc;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            background-color: var(--royal-bg);
+            background-image: linear-gradient(to bottom, rgba(11, 15, 25, 0.95), rgba(0,0,0,1)), 
+                              url('https://www.transparenttextures.com/patterns/black-scales.png');
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .nav-logo, .btn, .tab-btn { font-family: 'Cinzel', serif; letter-spacing: 1px; }
+        .hidden { display: none !important; }
+        .fade-in { animation: fadeIn 0.5s ease forwards; }
+
+        /* --- 2. NAVIGATION BAR --- */
+        .navbar {
+            position: fixed; top: 0; width: 100%;
+            background: rgba(11, 15, 25, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--gold);
+            padding: 15px 40px;
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 1000;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+
+        .nav-logo { font-size: 1.5rem; color: var(--gold); font-weight: bold; text-shadow: var(--gold-glow); display: flex; align-items: center; gap: 10px; }
+        
+        .nav-links { display: flex; gap: 30px; align-items: center; }
+        .nav-item { 
+            color: #cbd5e1; text-decoration: none; font-size: 0.9rem; text-transform: uppercase; 
+            transition: 0.3s; cursor: pointer; border-bottom: 2px solid transparent;
+        }
+        .nav-item:hover { color: var(--gold); border-bottom: 2px solid var(--gold); }
+        
+        .profile-btn {
+            width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--gold);
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; background: var(--gold); color: black; font-size: 1.2rem;
+            transition: 0.3s;
+        }
+        .profile-btn:hover { background: white; transform: scale(1.1); }
+
+        /* --- 3. SECTIONS --- */
+        section { min-height: 100vh; display: none; padding-top: 80px; } 
+
+        /* LOGIN PAGE */
+        #login-sec {
+            position: fixed; inset: 0; z-index: 2000; padding: 0;
+            display: flex; align-items: center; justify-content: center;
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.8)), 
+                        url('https://images.unsplash.com/photo-1599661046289-e31897846e41?w=1920');
+            background-size: cover; background-position: center;
+        }
+        .login-box {
+            background: rgba(11, 15, 25, 0.9); border: 1px solid var(--gold);
+            padding: 40px; text-align: center; width: 380px;
+            box-shadow: 0 0 50px rgba(0,0,0,0.8); border-radius: 8px;
+        }
+        .login-box input {
+            width: 100%; padding: 12px; margin: 20px 0;
+            background: #000; border: 1px solid #444; color: var(--gold);
+            text-align: center; font-family: 'Cinzel', serif; font-size: 1rem;
+        }
+
+        /* CITY SELECTION */
+        #city-sec { height: 100vh; display: flex; padding: 0; }
+        .city-card {
+            flex: 1; position: relative; cursor: pointer;
+            background-size: cover; background-position: center;
+            transition: flex 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+            display: flex; align-items: center; justify-content: center;
+            border-right: 2px solid #000; filter: grayscale(40%);
+        }
+        .city-card::before { content: ''; position: absolute; inset: 0; background: rgba(0,0,0,0.5); transition: 0.4s; }
+        .city-card:hover { flex: 2; filter: grayscale(0%); }
+        .city-card:hover .city-title { color: var(--gold); transform: scale(1.1); }
+        .city-title { z-index: 2; font-size: 4rem; color: white; text-transform: uppercase; text-shadow: 0 5px 20px black; transition: 0.4s; }
+
+        /* DASHBOARD */
+        .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; margin-top: 30px; }
+        .place-card {
+            background: var(--card-bg); border: 1px solid #334155; border-radius: 12px; overflow: hidden;
+            transition: 0.3s; cursor: pointer; position: relative;
+        }
+        .place-card:hover { transform: translateY(-10px); border-color: var(--gold); box-shadow: var(--gold-glow); }
+        .place-card img { width: 100%; height: 220px; object-fit: cover; }
+        .place-info { padding: 20px; }
+
+        /* --- 4. MODALS (Universal Styles) --- */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 3000;
+            display: none; justify-content: center; align-items: center; padding: 20px;
+        }
+        .modal-content {
+            background: var(--card-bg); width: 100%; max-width: 1300px; height: 90vh;
+            border: 1px solid var(--gold); display: grid; grid-template-columns: 1.2fr 1fr;
+            overflow: hidden; border-radius: 8px; box-shadow: 0 0 50px rgba(0,0,0,0.8);
+            position: relative;
+        }
+        .close-btn { position: absolute; top: 20px; right: 20px; z-index: 10; font-size: 2rem; color: white; cursor: pointer; }
+
+        /* Detail Modal Specifics */
+        .modal-left { position: relative; background: #000; }
+        iframe { width: 100%; height: 100%; border: 0; filter: invert(90%) hue-rotate(180deg) contrast(1.2); }
+        .modal-right { padding: 40px; overflow-y: auto; }
+        .culture-box {
+            background: linear-gradient(90deg, rgba(212, 175, 55, 0.15), transparent);
+            border-left: 4px solid var(--gold); padding: 20px; margin: 25px 0; border-radius: 0 8px 8px 0;
+        }
+
+        /* --- 5. DINING & RESTAURANT MODAL STYLES --- */
+        .dining-modal-content {
+            background: #0f172a; width: 100%; max-width: 900px; height: 85vh;
+            border: 1px solid var(--gold); border-radius: 10px; overflow: hidden;
+            display: flex; flex-direction: column;
+        }
+        .dining-header {
+            background: rgba(0,0,0,0.3); padding: 20px; border-bottom: 1px solid #333;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .dining-tabs { display: flex; gap: 10px; padding: 15px 20px; background: #111; border-bottom: 1px solid #333; }
+        .tab-btn {
+            background: transparent; border: 1px solid #444; color: #888; padding: 8px 20px; cursor: pointer;
+            transition: 0.3s; text-transform: uppercase; font-size: 0.8rem;
+        }
+        .tab-btn.active { background: var(--gold); color: black; border-color: var(--gold); }
+        
+        .dining-body { padding: 20px; overflow-y: auto; flex: 1; }
+        
+        /* Restaurant Card in List */
+        .rest-card {
+            background: #1e293b; border: 1px solid #333; margin-bottom: 15px; border-radius: 8px; overflow: hidden;
+            display: flex; flex-direction: column;
+        }
+        .rest-header { padding: 15px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+        .rest-menu { display: none; background: #111; padding: 15px; border-top: 1px solid #333; }
+        .menu-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #222; color: #ccc; }
+        
+        /* Leaderboard Style */
+        .leaderboard-item {
+            display: flex; align-items: center; background: linear-gradient(90deg, #1e293b, transparent);
+            padding: 15px; margin-bottom: 10px; border-radius: 5px; border-left: 3px solid transparent;
+        }
+        .lb-rank { font-size: 1.5rem; font-weight: bold; width: 40px; margin-right: 15px; text-align: center; }
+        .rank-1 { border-color: #FFD700; } .rank-1 .lb-rank { color: #FFD700; }
+        .rank-2 { border-color: #C0C0C0; } .rank-2 .lb-rank { color: #C0C0C0; }
+        .rank-3 { border-color: #CD7F32; } .rank-3 .lb-rank { color: #CD7F32; }
+
+        /* --- BUTTONS --- */
+        .btn {
+            padding: 12px 30px; background: var(--gold); color: #000; border: none;
+            font-weight: bold; text-transform: uppercase; cursor: pointer; transition: 0.2s;
+            border-radius: 4px; box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+        }
+        .btn:hover { background: #fff; transform: scale(1.05); }
+
+        /* Responsive */
+        @media(max-width: 900px) {
+            .modal-content { grid-template-columns: 1fr; }
+            .modal-left { height: 250px; }
+            #city-sec { flex-direction: column; }
+        }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar hidden" id="main-nav">
+        <div class="nav-logo">
+            <i class="fas fa-crown"></i> ROYAL HERITAGE
+        </div>
+        <div class="nav-links">
+            <span class="nav-item" onclick="goHome()">Home</span>
+            <span class="nav-item" onclick="openTopPlaces()">Top Places</span>
+            <span class="nav-item" onclick="openDining()"><i class="fas fa-utensils"></i> Dining</span>
+            <span class="nav-item" onclick="prompt('Fuck your ass! Yes No')">Suggestions</span>
+            <div class="profile-btn" onclick="openProfile()">
+                <i class="fas fa-user"></i>
+            </div>
+        </div>
+    </nav>
+
+    <section id="login-sec" style="display: flex;">
+        <div class="login-box fade-in">
+            <i class="fas fa-landmark" style="font-size: 3rem; color: var(--gold); margin-bottom: 20px;"></i>
+            <h2 style="color: var(--gold); margin-bottom: 10px;">Heritage India</h2>
+            <p style="color: #888; margin-bottom: 30px;">Enter the Royal Portal</p>
+            <input type="text" id="username" placeholder="Enter Your Name" onkeypress="handleEnter(event)">
+            <button class="btn" onclick="login()">Enter Website</button>
+        </div>
+    </section>
+
+    <section id="city-sec">
+        <div class="city-card" style="background-image: url('https://images.unsplash.com/photo-1667849357640-c5d7337cbfa6?w=1600');" onclick="loadCity('Hyderabad')">
+            <h1 class="city-title">Hyderabad</h1>
+        </div>
+        <div class="city-card" style="background-image: url('https://images.unsplash.com/photo-1587474265402-9e63a74545fc?w=1600');" onclick="loadCity('Delhi')">
+            <h1 class="city-title">Delhi</h1>
+        </div>
+    </section>
+
+    <section id="dashboard-sec">
+        <div style="max-width: 1200px; margin: 0 auto; padding: 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; padding-bottom: 15px;">
+                <h2 id="page-title" style="color: var(--gold); font-size: 2rem;">Explore</h2>
+                <button class="btn" onclick="goHome()" style="font-size: 0.8rem; padding: 8px 20px;">Change City</button>
+            </div>
+            <div id="cards-wrapper" class="cards-grid"></div>
+        </div>
+    </section>
+
+    <div id="detail-modal" class="modal-overlay">
+        <div class="modal-content fade-in">
+            <i class="fas fa-times close-btn" onclick="closeModal('detail-modal')"></i>
+            <div class="modal-left">
+                <iframe id="map-frame" src=""></iframe>
+            </div>
+            <div class="modal-right">
+                <img id="detail-img" src="" style="width: 100%; height: 250px; object-fit: cover; border-radius: 6px; margin-bottom: 20px; border: 1px solid var(--gold);">
+                <h1 id="detail-title" style="color: var(--gold); margin-bottom: 5px;">Title</h1>
+                <div id="detail-stars" style="color: #f59e0b; margin-bottom: 20px;"></div>
+                <p id="detail-desc" style="line-height: 1.8; color: #cbd5e1; font-size: 1.05rem; text-align: justify;">Description...</p>
+
+                <div class="culture-box">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+                        <div>
+                            <strong style="color:var(--gold); display:block; margin-bottom:10px;"><i class="fas fa-shopping-bag"></i> Must Buy</strong>
+                            <ul id="buy-list" style="list-style: none; color:#cbd5e1; font-size:0.9rem;"></ul>
+                        </div>
+                        <div>
+                            <strong style="color:var(--gold); display:block; margin-bottom:10px;"><i class="fas fa-utensils"></i> Must Try</strong>
+                            <ul id="eat-list" style="list-style: none; color:#cbd5e1; font-size:0.9rem;"></ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 30px; background: #111; padding: 20px; border-radius: 8px; border: 1px solid #333;">
+                    <h3 style="color: white;">Reviews</h3>
+                    <div id="reviews-container" style="margin-top:10px; max-height:150px; overflow-y:auto; font-style:italic; color:#888;">No reviews yet.</div>
+                    <div style="margin-top: 15px; border-top: 1px solid #333; padding-top: 15px;">
+                        <div class="stars" id="input-stars" style="color: #555; font-size: 1.2rem; cursor: pointer; margin-bottom: 10px;">
+                            <i class="fas fa-star" onclick="rate(1)"></i><i class="fas fa-star" onclick="rate(2)"></i><i class="fas fa-star" onclick="rate(3)"></i><i class="fas fa-star" onclick="rate(4)"></i><i class="fas fa-star" onclick="rate(5)"></i>
+                        </div>
+                        <textarea id="review-text" placeholder="Write experience..." style="width: 100%; background: #222; border: 1px solid #444; padding: 10px; color: white;"></textarea>
+                        <button class="btn" onclick="submitReview()" style="width: 100%; margin-top:10px;">Post</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="dining-modal" class="modal-overlay">
+        <div class="dining-modal-content fade-in">
+            <div class="dining-header">
+                <h2 style="color: var(--gold);"><i class="fas fa-utensils"></i> City Dining Hub</h2>
+                <i class="fas fa-times" style="font-size: 1.5rem; cursor: pointer; color: white;" onclick="closeModal('dining-modal')"></i>
+            </div>
+            
+            <div class="dining-tabs">
+                <button class="tab-btn active" onclick="switchDiningTab('nearby')" id="tab-nearby">Nearby Outlets</button>
+                <button class="tab-btn" onclick="switchDiningTab('top')" id="tab-top">🏆 Top of the Week</button>
+            </div>
+
+            <div class="dining-body" id="dining-body-content">
+                </div>
+        </div>
+    </div>
+
+    <div id="profile-modal" class="modal-overlay">
+        <div class="login-box fade-in" style="width: 400px; position:relative;">
+            <i class="fas fa-times" style="position:absolute; top:15px; right:15px; font-size:1.5rem; cursor:pointer; color:white;" onclick="closeModal('profile-modal')"></i>
+            <div style="width:100px; height:100px; border-radius:50%; background:var(--gold); margin:0 auto; display:flex; align-items:center; justify-content:center; font-size:3rem; color:black;">
+                <i class="fas fa-user-tie"></i>
+            </div>
+            <h2 id="profile-name" style="margin-top:20px; color:var(--gold);">User</h2>
+            <p style="color:#888;">Heritage Explorer</p>
+            <div style="margin-top:20px; border-top:1px solid #333; padding-top:20px; display:flex; justify-content:space-around;">
+                <div><strong style="font-size:1.5rem; color:white;">0</strong><br><span style="font-size:0.8rem; color:#666;">REVIEWS</span></div>
+                <div><strong style="font-size:1.5rem; color:white;">VIP</strong><br><span style="font-size:0.8rem; color:#666;">STATUS</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="top-places-modal" class="modal-overlay">
+        <div class="login-box fade-in" style="width: 500px; position:relative; text-align:left;">
+            <i class="fas fa-times" style="position:absolute; top:15px; right:15px; font-size:1.5rem; cursor:pointer; color:white;" onclick="closeModal('top-places-modal')"></i>
+            <h2 style="color:var(--gold); text-align:center;"><i class="fas fa-trophy"></i> Top 5 Places</h2>
+            <ul id="top-list" style="margin-top:20px; list-style:none;"></ul>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA LAYER ---
+        const db = {
+            "Hyderabad": {
+                places: [
+                    { name: "Charminar", rating: 4.8, img: "https://images.unsplash.com/photo-1574109403565-53818e692984?w=800", desc: "Global icon of Hyderabad, built in 1591.", highlights: { buy: ["Bangles", "Pearls"], eat: ["Irani Chai", "Biryani"] } },
+                    { name: "Golconda Fort", rating: 4.6, img: "https://images.unsplash.com/photo-1576487238230-1a7c0098f2fa?w=800", desc: "Medieval fort known for acoustics.", highlights: { buy: ["Artifacts"], eat: ["Mandi"] } },
+                    { name: "Birla Mandir", rating: 4.9, img: "https://images.unsplash.com/photo-1643190263649-6a3f9c663c0a?w=800", desc: "White marble temple on a hill.", highlights: { buy: ["Idols"], eat: ["Prasadam"] } }
+                ],
+                restaurants: [
+                    { name: "Paradise Biryani", rating: 4.7, cuisine: "Hyderabadi", menu: [{i:"Chicken Biryani", p:"350"}, {i:"Mutton Biryani", p:"450"}, {i:"Double Ka Meetha", p:"120"}] },
+                    { name: "Bawarchi", rating: 4.5, cuisine: "Mughlai", menu: [{i:"Bawarchi Special", p:"380"}, {i:"Tandoori Chicken", p:"250"}] },
+                    { name: "Chutneys", rating: 4.8, cuisine: "South Indian", menu: [{i:"MLA Pesarattu", p:"180"}, {i:"Guntur Idli", p:"140"}, {i:"Filter Coffee", p:"60"}] },
+                    { name: "Shah Ghouse", rating: 4.6, cuisine: "Non-Veg", menu: [{i:"Haleem (Seasonal)", p:"220"}, {i:"Paya", p:"300"}] }
+                ]
+            },
+            "Delhi": {
+                places: [
+                    { name: "Red Fort", rating: 4.5, img: "https://images.unsplash.com/photo-1598556776374-1b1b1b1b1b1b?w=800", desc: "Mughal residence and fort.", highlights: { buy: ["Shawls"], eat: ["Chaat"] } },
+                    { name: "Qutub Minar", rating: 4.7, img: "https://images.unsplash.com/photo-1545231494-82ce132973f0?w=800", desc: "Tallest brick minaret.", highlights: { buy: ["Souvenirs"], eat: ["Kulfi"] } }
+                ],
+                restaurants: [
+                    { name: "Karim's", rating: 4.9, cuisine: "Mughlai", menu: [{i:"Mutton Korma", p:"550"}, {i:"Seekh Kebab", p:"300"}, {i:"Khameeri Roti", p:"50"}] },
+                    { name: "Bukhara", rating: 4.8, cuisine: "North Indian", menu: [{i:"Dal Bukhara", p:"900"}, {i:"Naan", p:"200"}] },
+                    { name: "Saravana Bhavan", rating: 4.4, cuisine: "South Indian", menu: [{i:"Mini Tiffin", p:"250"}, {i:"Dosa", p:"180"}] }
+                ]
+            }
+        };
+
+        let currentCity = "";
+        let userName = "Guest";
+        let currentRating = 0;
+
+        // --- CORE NAVIGATION ---
+        function handleEnter(e) { if(e.key === 'Enter') login(); }
+
+        function login() {
+            const input = document.getElementById('username').value.trim();
+            if(input !== "") {
+                userName = input;
+                document.getElementById('login-sec').style.display = 'none';
+                document.getElementById('main-nav').classList.remove('hidden');
+                document.getElementById('city-sec').style.display = 'flex';
+            } else { alert("Please enter your name."); }
+        }
+
+        function goHome() {
+            closeModal('detail-modal');
+            closeModal('profile-modal');
+            closeModal('top-places-modal');
+            closeModal('dining-modal');
+            document.getElementById('dashboard-sec').style.display = 'none';
+            document.getElementById('city-sec').style.display = 'flex';
+            currentCity = "";
+        }
+
+        function loadCity(city) {
+            currentCity = city;
+            document.getElementById('city-sec').style.display = 'none';
+            document.getElementById('dashboard-sec').style.display = 'block';
+            document.getElementById('page-title').innerText = "Exploring " + city;
+            
+            const wrapper = document.getElementById('cards-wrapper');
+            wrapper.innerHTML = "";
+            db[city].places.forEach(place => {
+                wrapper.innerHTML += `
+                    <div class="place-card" onclick="openDetail('${place.name}')">
+                        <img src="${place.img}">
+                        <div class="place-info">
+                            <h3 style="color:var(--gold)">${place.name}</h3>
+                            <div style="color:#666; font-size:0.9rem; margin-top:5px;">
+                                ${'<i class="fas fa-star" style="color:#f59e0b"></i>'.repeat(Math.floor(place.rating))}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // --- DINING LOGIC ---
+        function openDining() {
+            if(!currentCity) {
+                alert("Please select a city first to view nearby restaurants.");
+                return;
+            }
+            document.getElementById('dining-modal').style.display = 'flex';
+            switchDiningTab('nearby'); // Default tab
+        }
+
+        function switchDiningTab(tab) {
+            document.getElementById('tab-nearby').classList.remove('active');
+            document.getElementById('tab-top').classList.remove('active');
+            document.getElementById('tab-' + tab).classList.add('active');
+            
+            const content = document.getElementById('dining-body-content');
+            content.innerHTML = "";
+            const rests = db[currentCity].restaurants;
+
+            if(tab === 'nearby') {
+                rests.forEach((r, idx) => {
+                    let menuHtml = r.menu.map(m => `
+                        <div class="menu-item">
+                            <span>${m.i}</span>
+                            <span style="color:var(--gold)">₹${m.p}</span>
+                        </div>
+                    `).join('');
+
+                    content.innerHTML += `
+                        <div class="rest-card">
+                            <div class="rest-header" onclick="toggleMenu('menu-${idx}')">
+                                <div>
+                                    <h3 style="color:white; font-size:1.2rem;">${r.name}</h3>
+                                    <small style="color:#888;">${r.cuisine} • ⭐ ${r.rating}</small>
+                                </div>
+                                <button class="btn" style="padding:5px 15px; font-size:0.7rem;">View Menu</button>
+                            </div>
+                            <div id="menu-${idx}" class="rest-menu">
+                                <h4 style="color:var(--gold); margin-bottom:10px;">Menu Card</h4>
+                                ${menuHtml}
+                            </div>
+                        </div>
+                    `;
+                });
+            } else if (tab === 'top') {
+                // Sort by rating
+                const sorted = [...rests].sort((a,b) => b.rating - a.rating);
+                content.innerHTML = `<h3 style="color:var(--gold); text-align:center; margin-bottom:20px;">Top Restaurants of the Week</h3>`;
+                
+                sorted.forEach((r, idx) => {
+                    let rankClass = idx < 3 ? `rank-${idx+1}` : '';
+                    content.innerHTML += `
+                        <div class="leaderboard-item ${rankClass}">
+                            <div class="lb-rank">${idx+1}</div>
+                            <div style="flex:1;">
+                                <strong style="color:white; font-size:1.2rem;">${r.name}</strong>
+                                <div style="color:#888; font-size:0.9rem;">${r.cuisine}</div>
+                            </div>
+                            <div style="font-size:1.5rem; color:#f59e0b; font-weight:bold;">${r.rating}</div>
+                        </div>
+                    `;
+                });
+            }
+        }
+
+        function toggleMenu(id) {
+            const el = document.getElementById(id);
+            el.style.display = (el.style.display === "block") ? "none" : "block";
+        }
+
+        // --- OTHER MODALS ---
+        function openProfile() {
+            document.getElementById('profile-name').innerText = userName;
+            document.getElementById('profile-modal').style.display = 'flex';
+        }
+
+        function openTopPlaces() {
+            let allPlaces = [];
+            Object.values(db).forEach(city => allPlaces = allPlaces.concat(city.places));
+            allPlaces.sort((a, b) => b.rating - a.rating);
+            
+            const list = document.getElementById('top-list');
+            list.innerHTML = "";
+            allPlaces.slice(0, 5).forEach((p, i) => {
+                list.innerHTML += `
+                    <li style="display:flex; justify-content:space-between; padding:10px; border-bottom:1px solid #333;">
+                        <span><strong style="color:var(--gold)">#${i+1}</strong> ${p.name}</span>
+                        <span style="color:#f59e0b">⭐ ${p.rating}</span>
+                    </li>`;
+            });
+            document.getElementById('top-places-modal').style.display = 'flex';
+        }
+
+        function openDetail(placeName) {
+            const place = db[currentCity].places.find(p => p.name === placeName);
+            const modal = document.getElementById('detail-modal');
+            document.getElementById('detail-title').innerText = place.name;
+            document.getElementById('detail-desc').innerText = place.desc;
+            document.getElementById('detail-img').src = place.img;
+            document.getElementById('detail-stars').innerHTML = '<i class="fas fa-star"></i> '.repeat(Math.floor(place.rating));
+            document.getElementById('map-frame').src = `https://maps.google.com/maps?q=${place.name}+${currentCity}&t=&z=13&ie=UTF8&iwloc=&output=embed`;
+
+            const buyList = document.getElementById('buy-list'); buyList.innerHTML = "";
+            const eatList = document.getElementById('eat-list'); eatList.innerHTML = "";
+            place.highlights.buy.forEach(i => buyList.innerHTML += `<li>• ${i}</li>`);
+            place.highlights.eat.forEach(i => eatList.innerHTML += `<li>• ${i}</li>`);
+
+            modal.style.display = 'flex';
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+            if(id === 'detail-modal') document.getElementById('map-frame').src = "";
+        }
+
+        function rate(n) { currentRating = n; document.querySelectorAll('#input-stars i').forEach((s, i) => s.style.color = i < n ? "#f59e0b" : "#555"); }
+
+        function submitReview() {
+            const txt = document.getElementById('review-text').value;
+            if(txt.trim() === "") return alert("Write something!");
+            const container = document.getElementById('reviews-container');
+            if(container.innerText.includes("No reviews")) container.innerHTML = "";
+            const div = document.createElement('div');
+            div.style.marginTop = "10px"; div.style.padding = "10px"; div.style.background = "rgba(255,255,255,0.05)";
+            div.innerHTML = `<strong style="color:var(--gold)">${userName}</strong> <span style="color:#f59e0b">${'★'.repeat(currentRating)}</span><br><span style="color:#ddd">${txt}</span>`;
+            container.prepend(div);
+            document.getElementById('review-text').value = "";
+        }
+    </script>
+</body>
+</html>

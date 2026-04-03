@@ -12,7 +12,7 @@ import {
     Legend,
 } from 'chart.js';
 import { Bar, Line, Pie } from 'react-chartjs-2';
-import ShipmentProcess from './ShipmentProcess';
+import Tariffs from './Tariffs';
 import Resources from './Resources';
 
 ChartJS.register(
@@ -47,7 +47,7 @@ export default function ExporterDashboard({ user }) {
 
     const fetchOrders = async () => {
         try {
-            const res = await fetch(`/api/orders?t=${Date.now()}`);
+            const res = await fetch(`http://127.0.0.1:5000/api/orders?t=${Date.now()}`);
             setOrders(await res.json());
         } catch (e) {
             console.error('Failed to fetch orders');
@@ -56,7 +56,7 @@ export default function ExporterDashboard({ user }) {
 
     const fetchStats = async () => {
         try {
-            const res = await fetch(`/api/stats?t=${Date.now()}`);
+            const res = await fetch(`http://127.0.0.1:5000/api/stats?t=${Date.now()}`);
             setStats(await res.json());
         } catch (e) {
             console.error('Failed to fetch stats');
@@ -65,7 +65,7 @@ export default function ExporterDashboard({ user }) {
 
     const fetchRequests = async () => {
         try {
-            const res = await fetch(`/api/import_requests/exporter/${user.id}?t=${Date.now()}`);
+            const res = await fetch(`http://127.0.0.1:5000/api/import_requests/exporter/${user.id}?t=${Date.now()}`);
             setIncomingRequests(await res.json());
         } catch (e) {
             console.error('Failed to fetch requests');
@@ -74,7 +74,7 @@ export default function ExporterDashboard({ user }) {
 
     const fetchMeetings = async () => {
         try {
-            const res = await fetch(`/api/meetings/exporter/${user.id}?t=${Date.now()}`);
+            const res = await fetch(`http://127.0.0.1:5000/api/meetings/exporter/${user.id}?t=${Date.now()}`);
             setMeetings(await res.json());
         } catch (e) {
             console.error('Failed to fetch meetings');
@@ -83,7 +83,7 @@ export default function ExporterDashboard({ user }) {
 
     const handleRequestAction = async (reqId, status) => {
         try {
-            await fetch(`/api/import_request/${reqId}/status`, {
+            await fetch(`http://127.0.0.1:5000/api/import_request/${reqId}/status`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ status })
@@ -98,7 +98,7 @@ export default function ExporterDashboard({ user }) {
         e.preventDefault();
         const qty = e.target.qty.value;
         try {
-            await fetch('/api/submit_order', {
+            await fetch('http://127.0.0.1:5000/api/submit_order', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ product: selectedProduct, qty, exporterId: user.id })
@@ -117,7 +117,7 @@ export default function ExporterDashboard({ user }) {
                 <button className={`nav-btn ${activeTab === 'profile' ? 'active' : ''}`} onClick={() => { setActiveTab('profile'); fetchOrders(); }}>Profile</button>
                 <button className={`nav-btn ${activeTab === 'requests' ? 'active' : ''}`} onClick={() => { setActiveTab('requests'); fetchRequests(); }}>Incoming Requests</button>
                 <button className={`nav-btn ${activeTab === 'meetings' ? 'active' : ''}`} onClick={() => { setActiveTab('meetings'); fetchMeetings(); }}>📅 Meetings</button>
-                <button className={`nav-btn ${activeTab === 'shipment' ? 'active' : ''}`} onClick={() => setActiveTab('shipment')}>Shipment Process</button>
+                <button className={`nav-btn ${activeTab === 'tariffs' ? 'active' : ''}`} onClick={() => setActiveTab('tariffs')}>Tariffs</button>
                 <button className={`nav-btn ${activeTab === 'stats' ? 'active' : ''}`} onClick={() => { setActiveTab('stats'); fetchStats(); }}>Statistics</button>
                 <button className={`nav-btn ${activeTab === 'resources' ? 'active' : ''}`} onClick={() => setActiveTab('resources')}>📚 Resources</button>
             </div>
@@ -369,9 +369,9 @@ export default function ExporterDashboard({ user }) {
                     </div>
                 )}
 
-                {activeTab === 'shipment' && (
+                {activeTab === 'tariffs' && (
                     <div className="dash-content">
-                        <ShipmentProcess exporterId={user.id} />
+                        <Tariffs exporterId={user.id} />
                     </div>
                 )}
 

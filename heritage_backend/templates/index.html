@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Royal Heritage | India</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* --- 1. THEME VARIABLES --- */
+        :root {
+            --gold: #d4af37;
+            --gold-glow: 0 0 15px rgba(212, 175, 55, 0.4);
+            --royal-bg: #0b0f19;
+            --card-bg: #151b2b;
+            --text-main: #f8fafc;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            background-color: var(--royal-bg);
+            background-image: linear-gradient(to bottom, rgba(11, 15, 25, 0.95), rgba(0,0,0,1)), 
+                              url('https://www.transparenttextures.com/patterns/black-scales.png');
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .nav-logo, .btn, .tab-btn { font-family: 'Cinzel', serif; letter-spacing: 1px; }
+        .hidden { display: none !important; }
+        .fade-in { animation: fadeIn 0.5s ease forwards; }
+
+        /* --- 2. NAVIGATION BAR --- */
+        .navbar {
+            position: fixed; top: 0; width: 100%;
+            background: rgba(11, 15, 25, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--gold);
+            padding: 15px 40px;
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 1000;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+
+        .nav-logo { font-size: 1.5rem; color: var(--gold); font-weight: bold; text-shadow: var(--gold-glow); display: flex; align-items: center; gap: 10px; }
+        
+        .nav-links { display: flex; gap: 30px; align-items: center; }
+        .nav-item { 
+            color: #cbd5e1; text-decoration: none; font-size: 0.9rem; text-transform: uppercase; 
+            transition: 0.3s; cursor: pointer; border-bottom: 2px solid transparent;
+        }
+        .nav-item:hover { color: var(--gold); border-bottom: 2px solid var(--gold); }
+        
+        .profile-btn {
+            width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--gold);
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; background: var(--gold); color: black; font-size: 1.2rem;
+            transition: 0.3s;
+        }
+        .profile-btn:hover { background: white; transform: scale(1.1); }
+
+        /* --- 3. SECTIONS --- */
+        section { min-height: 100vh; display: none; padding-top: 80px; } 
+
+        /* LOGIN PAGE */
+        #login-sec {
+            position: fixed; inset: 0; z-index: 2000; padding: 0;
+            display: flex; align-items: center; justify-content: center;
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.8)), 
+                        url('https://images.unsplash.com/photo-1599661046289-e31897846e41?w=1920');
+            background-size: cover; background-position: center;
+        }
+        .login-box {
+            background: rgba(11, 15, 25, 0.9); border: 1px solid var(--gold);
+            padding: 40px; text-align: center; width: 380px;
+            box-shadow: 0 0 50px rgba(0,0,0,0.8); border-radius: 8px;
+        }
+        .login-box input {
+            width: 100%; padding: 12px; margin: 20px 0;
+            background: #000; border: 1px solid #444; color: var(--gold);
+            text-align: center; font-family: 'Cinzel', serif; font-size: 1rem;
+        }
+
+        /* CITY SELECTION */
+        #city-sec { height: 100vh; display: flex; padding: 0; }
+        .city-card {
+            flex: 1; position: relative; cursor: pointer;
+            background-size: cover; background-position: center;
+            transition: flex 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+            display: flex; align-items: center; justify-content: center;
+            border-right: 2px solid #000; filter: grayscale(40%);
+        }
+        .city-card::before { content: ''; position: absolute; inset: 0; background: rgba(0,0,0,0.5); transition: 0.4s; }
+        .city-card:hover { flex: 2; filter: grayscale(0%); }
+        .city-card:hover .city-title { color: var(--gold); transform: scale(1.1); }
+        .city-title { z-index: 2; font-size: 4rem; color: white; text-transform: uppercase; text-shadow: 0 5px 20px black; transition: 0.4s; }
+
+        /* DASHBOARD */
+        .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; margin-top: 30px; }
+        .place-card {
+            background: var(--card-bg); border: 1px solid #334155; border-radius: 12px; overflow: hidden;
+            transition: 0.3s; cursor: pointer; position: relative;
+        }
+        .place-card:hover { transform: translateY(-10px); border-color: var(--gold); box-shadow: var(--gold-glow); }
+        .place-card img { width: 100%; height: 220px; object-fit: cover; }
+        .place-info { padding: 20px; }
+
+        /* --- 4. MODALS (Universal Styles) --- */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 3000;
+            display: none; justify-content: center; align-items: center; padding: 20px;
+        }
+        .modal-content {
+            background: var(--card-bg); width: 100%; max-width: 1300px; height: 90vh;
+            border: 1px solid var(--gold); display: grid; grid-template-columns: 1.2fr 1fr;
+            overflow: hidden; border-radius: 8px; box-shadow: 0 0 50px rgba(0,0,0,0.8);
+            position: relative;
+        }
+        .close-btn { position: absolute; top: 20px; right: 20px; z-index: 10; font-size: 2rem; color: white; cursor: pointer; }
+
+        /* Detail Modal Specifics */
+        .modal-left { position: relative; background: #000; }
+        iframe { width: 100%; height: 100%; border: 0; filter: invert(90%) hue-rotate(180deg) contrast(1.2); }
+        .modal-right { padding: 40px; overflow-y: auto; }
+        .culture-box {
+            background: linear-gradient(90deg, rgba(212, 175, 55, 0.15), transparent);
+            border-left: 4px solid var(--gold); padding: 20px; margin: 25px 0; border-radius: 0 8px 8px 0;
+        }
+
+        /* --- 5. DINING & RESTAURANT MODAL STYLES --- */
+        .dining-modal-content {
+            background: #0f172a; width: 100%; max-width: 900px; height: 85vh;
+            border: 1px solid var(--gold); border-radius: 10px; overflow: hidden;
+            display: flex; flex-direction: column;
+        }
+        .dining-header {
+            background: rgba(0,0,0,0.3); padding: 20px; border-bottom: 1px solid #333;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .dining-tabs { display: flex; gap: 10px; padding: 15px 20px; background: #111; border-bottom: 1px solid #333; }
+        .tab-btn {
+            background: transparent; border: 1px solid #444; color: #888; padding: 8px 20px; cursor: pointer;
+            transition: 0.3s; text-transform: uppercase; font-size: 0.8rem;
+        }
+        .tab-btn.active { background: var(--gold); color: black; border-color: var(--gold); }
+        
+        .dining-body { padding: 20px; overflow-y: auto; flex: 1; }
+        
+        /* Restaurant Card in List */
+        .rest-card {
+            background: #1e293b; border: 1px solid #333; margin-bottom: 15px; border-radius: 8px; overflow: hidden;
+            display: flex; flex-direction: column;
+        }
+        .rest-header { padding: 15px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+        .rest-menu { display: none; background: #111; padding: 15px; border-top: 1px solid #333; }
+        .menu-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #222; color: #ccc; }
+        
+        /* Leaderboard Style */
+        .leaderboard-item {
+            display: flex; align-items: center; background: linear-gradient(90deg, #1e293b, transparent);
+            padding: 15px; margin-bottom: 10px; border-radius: 5px; border-left: 3px solid transparent;
+        }
+        .lb-rank { font-size: 1.5rem; font-weight: bold; width: 40px; margin-right: 15px; text-align: center; }
+        .rank-1 { border-color: #FFD700; } .rank-1 .lb-rank { color: #FFD700; }
+        .rank-2 { border-color: #C0C0C0; } .rank-2 .lb-rank { color: #C0C0C0; }
+        .rank-3 { border-color: #CD7F32; } .rank-3 .lb-rank { color: #CD7F32; }
+
+        /* --- BUTTONS --- */
+        .btn {
+            padding: 12px 30px; background: var(--gold); color: #000; border: none;
+            font-weight: bold; text-transform: uppercase; cursor: pointer; transition: 0.2s;
+            border-radius: 4px; box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+        }
+        .btn:hover { background: #fff; transform: scale(1.05); }
+
+        /* Responsive */
+        @media(max-width: 900px) {
+            .modal-content { grid-template-columns: 1fr; }
+            .modal-left { height: 250px; }
+            #city-sec { flex-direction: column; }
+        }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar hidden" id="main-nav">
+        <div class="nav-logo">
+            <i class="fas fa-crown"></i> ROYAL HERITAGE
+        </div>
+        <div class="nav-links">
+            <span class="nav-item" onclick="goHome()">Home</span>
+            <span class="nav-item" onclick="openTopPlaces()">Top Places</span>
+            <span class="nav-item" onclick="openDining()"><i class="fas fa-utensils"></i> Dining</span>
+            <span class="nav-item" onclick="prompt('Suggestions functionality disabled right now.')">Suggestions</span>
+            <div class="profile-btn" onclick="openProfile()">
+                <i class="fas fa-user"></i>
+            </div>
+        </div>
+    </nav>
+
+    <section id="login-sec" style="display: flex;">
+        <div class="login-box fade-in">
+            <i class="fas fa-landmark" style="font-size: 3rem; color: var(--gold); margin-bottom: 20px;"></i>
+            <h2 style="color: var(--gold); margin-bottom: 10px;">Heritage India</h2>
+            <p style="color: #888; margin-bottom: 30px;">Enter the Royal Portal</p>
+            <input type="text" id="username" placeholder="Enter Your Name" onkeypress="handleEnter(event)">
+            <button class="btn" onclick="login()">Enter Website</button>
+        </div>
+    </section>
+
+    <section id="city-sec">
+        <div class="city-card" style="background-image: url('https://images.unsplash.com/photo-1667849357640-c5d7337cbfa6?w=1600');" onclick="loadCity('Hyderabad')">
+            <h1 class="city-title">Hyderabad</h1>
+        </div>
+        <div class="city-card" style="background-image: url('https://images.unsplash.com/photo-1587474265402-9e63a74545fc?w=1600');" onclick="loadCity('Delhi')">
+            <h1 class="city-title">Delhi</h1>
+        </div>
+    </section>
+
+    <section id="dashboard-sec">
+        <div style="max-width: 1200px; margin: 0 auto; padding: 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; padding-bottom: 15px;">
+                <h2 id="page-title" style="color: var(--gold); font-size: 2rem;">Explore</h2>
+                <button class="btn" onclick="goHome()" style="font-size: 0.8rem; padding: 8px 20px;">Change City</button>
+            </div>
+            <div id="cards-wrapper" class="cards-grid"></div>
+        </div>
+    </section>
+
+    <div id="detail-modal" class="modal-overlay">
+        <div class="modal-content fade-in">
+            <i class="fas fa-times close-btn" onclick="closeModal('detail-modal')"></i>
+            <div class="modal-left">
+                <iframe id="map-frame" src=""></iframe>
+            </div>
+            <div class="modal-right">
+                <img id="detail-img" src="" style="width: 100%; height: 250px; object-fit: cover; border-radius: 6px; margin-bottom: 20px; border: 1px solid var(--gold);">
+                <h1 id="detail-title" style="color: var(--gold); margin-bottom: 5px;">Title</h1>
+                <div id="detail-stars" style="color: #f59e0b; margin-bottom: 20px;"></div>
+                <p id="detail-desc" style="line-height: 1.8; color: #cbd5e1; font-size: 1.05rem; text-align: justify;">Description...</p>
+
+                <div class="culture-box">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+                        <div>
+                            <strong style="color:var(--gold); display:block; margin-bottom:10px;"><i class="fas fa-shopping-bag"></i> Must Buy</strong>
+                            <ul id="buy-list" style="list-style: none; color:#cbd5e1; font-size:0.9rem;"></ul>
+                        </div>
+                        <div>
+                            <strong style="color:var(--gold); display:block; margin-bottom:10px;"><i class="fas fa-utensils"></i> Must Try</strong>
+                            <ul id="eat-list" style="list-style: none; color:#cbd5e1; font-size:0.9rem;"></ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 30px; background: #111; padding: 20px; border-radius: 8px; border: 1px solid #333;">
+                    <h3 style="color: white; display: flex; justify-content: space-between; align-items: center;">
+                        Reviews 
+                    </h3>
+                    <div id="reviews-container" style="margin-top:10px; max-height:150px; overflow-y:auto; font-style:italic; color:#888;">No reviews yet.</div>
+                    <div style="margin-top: 15px; border-top: 1px solid #333; padding-top: 15px;">
+                        <div class="stars" id="input-stars" style="color: #555; font-size: 1.2rem; cursor: pointer; margin-bottom: 10px;">
+                            <i class="fas fa-star" onclick="rate(1)"></i><i class="fas fa-star" onclick="rate(2)"></i><i class="fas fa-star" onclick="rate(3)"></i><i class="fas fa-star" onclick="rate(4)"></i><i class="fas fa-star" onclick="rate(5)"></i>
+                        </div>
+                        <textarea id="review-text" placeholder="Write experience..." style="width: 100%; background: #222; border: 1px solid #444; padding: 10px; color: white;"></textarea>
+                        <button class="btn" onclick="submitReview()" style="width: 100%; margin-top:10px;">Post</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="dining-modal" class="modal-overlay">
+        <div class="dining-modal-content fade-in">
+            <div class="dining-header">
+                <h2 style="color: var(--gold);"><i class="fas fa-utensils"></i> City Dining Hub</h2>
+                <i class="fas fa-times" style="font-size: 1.5rem; cursor: pointer; color: white;" onclick="closeModal('dining-modal')"></i>
+            </div>
+            
+            <div class="dining-tabs">
+                <button class="tab-btn active" onclick="switchDiningTab('nearby')" id="tab-nearby">Nearby Outlets</button>
+                <button class="tab-btn" onclick="switchDiningTab('top')" id="tab-top">🏆 Top of the Week</button>
+            </div>
+
+            <div class="dining-body" id="dining-body-content">
+                </div>
+        </div>
+    </div>
+
+    <div id="profile-modal" class="modal-overlay">
+        <div class="login-box fade-in" style="width: 400px; position:relative;">
+            <i class="fas fa-times" style="position:absolute; top:15px; right:15px; font-size:1.5rem; cursor:pointer; color:white;" onclick="closeModal('profile-modal')"></i>
+            <div style="width:100px; height:100px; border-radius:50%; background:var(--gold); margin:0 auto; display:flex; align-items:center; justify-content:center; font-size:3rem; color:black;">
+                <i class="fas fa-user-tie"></i>
+            </div>
+            <h2 id="profile-name" style="margin-top:20px; color:var(--gold);">User</h2>
+            <p style="color:#888;">Heritage Explorer</p>
+            <div style="margin-top:20px; border-top:1px solid #333; padding-top:20px; display:flex; justify-content:space-around;">
+                <div><strong style="font-size:1.5rem; color:white;">0</strong><br><span style="font-size:0.8rem; color:#666;">REVIEWS</span></div>
+                <div><strong style="font-size:1.5rem; color:white;">VIP</strong><br><span style="font-size:0.8rem; color:#666;">STATUS</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="top-places-modal" class="modal-overlay">
+        <div class="login-box fade-in" style="width: 500px; position:relative; text-align:left;">
+            <i class="fas fa-times" style="position:absolute; top:15px; right:15px; font-size:1.5rem; cursor:pointer; color:white;" onclick="closeModal('top-places-modal')"></i>
+            <h2 style="color:var(--gold); text-align:center;"><i class="fas fa-trophy"></i> Top Places</h2>
+            <button id="analyze-city-btn" class="btn" style="width:100%; margin-top:15px; background:#334155; color:white; border:none; transition: all 0.3s;" onclick="analyzeCity()"><i class="fas fa-brain"></i> Analyze City Preferences</button>
+            <div id="city-analysis-result" style="display:none; margin-top:20px; padding:15px; background:rgba(255,255,255,0.05); border-left:4px solid var(--gold); border-radius:4px;"></div>
+            <ul id="top-list" style="margin-top:20px; list-style:none;"></ul>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA LAYER ---
+        let db = {};
+        let allReviews = [];
+        
+        window.onload = function() {
+            fetch('/api/data?t=' + new Date().getTime())
+            .then(res => res.json())
+            .then(data => {
+                db = data.db;
+                allReviews = data.reviews || [];
+            });
+        };
+
+        let currentCity = "";
+        let currentPlace = "";
+        let userName = "Guest";
+        let currentRating = 0;
+
+        // --- CORE NAVIGATION ---
+        function handleEnter(e) { if(e.key === 'Enter') login(); }
+
+        function login() {
+            const input = document.getElementById('username').value.trim();
+            if(input !== "") {
+                userName = input;
+                document.getElementById('login-sec').style.display = 'none';
+                document.getElementById('main-nav').classList.remove('hidden');
+                document.getElementById('city-sec').style.display = 'flex';
+            } else { alert("Please enter your name."); }
+        }
+
+        function goHome() {
+            closeModal('detail-modal');
+            closeModal('profile-modal');
+            closeModal('top-places-modal');
+            closeModal('dining-modal');
+            document.getElementById('dashboard-sec').style.display = 'none';
+            document.getElementById('city-sec').style.display = 'flex';
+            currentCity = "";
+        }
+
+        function loadCity(city) {
+            currentCity = city;
+            document.getElementById('city-sec').style.display = 'none';
+            document.getElementById('dashboard-sec').style.display = 'block';
+            document.getElementById('page-title').innerText = "Exploring " + city;
+            
+            const wrapper = document.getElementById('cards-wrapper');
+            wrapper.innerHTML = "";
+            db[city].places.forEach((place, idx) => {
+                wrapper.innerHTML += `
+                    <div class="place-card">
+                        <div onclick="openDetail('${place.name}')" style="cursor: pointer;">
+                            <img src="${place.img}">
+                            <div class="place-info">
+                                <h3 style="color:var(--gold)">${place.name}</h3>
+                                <div style="color:#666; font-size:0.9rem; margin-top:5px;">
+                                    ${'<i class="fas fa-star" style="color:#f59e0b"></i>'.repeat(Math.floor(place.rating))}
+                                    <span>(${place.rating})</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="padding: 0 20px 20px 20px;">
+                            <button class="btn" style="width: 100%; font-size: 0.8rem; padding: 8px;" onclick="toggleInlineReview('${idx}'); event.stopPropagation();">Rate & Review 👇</button>
+                        </div>
+                        <div id="inline-review-${idx}" style="display:none; background: #111; padding: 15px; border-top: 1px solid #333;">
+                            <h5 style="color: white; margin-bottom: 5px;">Historic Reviews</h5>
+                            <div id="inline-historic-reviews-${idx}" style="margin-bottom: 15px; max-height: 120px; overflow-y: auto;">
+                            </div>
+                            <h5 style="color: white; margin-bottom: 5px;">Leave a Review</h5>
+                            <div class="stars" id="inline-stars-${idx}" style="color: #555; font-size: 1.2rem; cursor: pointer; margin-bottom: 10px;">
+                                <i class="fas fa-star" onclick="rateInline(${idx}, 1)"></i><i class="fas fa-star" onclick="rateInline(${idx}, 2)"></i><i class="fas fa-star" onclick="rateInline(${idx}, 3)"></i><i class="fas fa-star" onclick="rateInline(${idx}, 4)"></i><i class="fas fa-star" onclick="rateInline(${idx}, 5)"></i>
+                            </div>
+                            <textarea id="inline-review-text-${idx}" placeholder="Write experience..." style="width: 100%; background: #222; border: 1px solid #444; padding: 10px; color: white;"></textarea>
+                            <button class="btn" onclick="submitInlineReview('${place.name}', ${idx})" style="width: 100%; margin-top:10px;">Post Review</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // --- DINING LOGIC ---
+        function openDining() {
+            if(!currentCity) {
+                alert("Please select a city first to view nearby restaurants.");
+                return;
+            }
+            document.getElementById('dining-modal').style.display = 'flex';
+            switchDiningTab('nearby'); // Default tab
+        }
+
+        function switchDiningTab(tab) {
+            document.getElementById('tab-nearby').classList.remove('active');
+            document.getElementById('tab-top').classList.remove('active');
+            document.getElementById('tab-' + tab).classList.add('active');
+            
+            const content = document.getElementById('dining-body-content');
+            content.innerHTML = "";
+            const rests = db[currentCity].restaurants;
+
+            if(tab === 'nearby') {
+                function renderRestReviews(restName) {
+                    let restReviews = allReviews.filter(r => r.place_name === restName && r.city === currentCity);
+                    if(restReviews.length === 0) return `<div style="color:#888; font-style:italic; font-size: 0.9rem;">No reviews yet.</div>`;
+                    return restReviews.slice().reverse().map(r => {
+                        let score = r.new_place_score;
+                        let formattedScore = score % 1 === 0 ? score + '.0' : score;
+                        return `<div style="margin-top:10px; padding:10px; background:rgba(255,255,255,0.05);">
+                            <strong style="color:var(--gold)">${r.user_name}</strong> <span style="color:#f59e0b">${'★'.repeat(r.rating)}</span><br><span style="color:#ddd">${r.text}</span><br><span style="color:#4ade80; font-size:0.85rem;">[AI Analysis: Polarity ${r.polarity}] -> New Rating: ${formattedScore}</span>
+                        </div>`;
+                    }).join('');
+                }
+
+                rests.forEach((r, idx) => {
+                    let menuHtml = r.menu.map(m => `
+                        <div class="menu-item">
+                            <span>${m.i}</span>
+                            <span style="color:var(--gold)">₹${m.p}</span>
+                        </div>
+                    `).join('');
+
+                    content.innerHTML += `
+                        <div class="rest-card">
+                            <div class="rest-header" onclick="toggleMenu('menu-${idx}')">
+                                <div>
+                                    <h3 style="color:white; font-size:1.2rem;">${r.name}</h3>
+                                    <small style="color:#888;">${r.cuisine} • ⭐ <span id="rest-rating-${idx}">${r.rating}</span></small>
+                                </div>
+                                <button class="btn" style="padding:5px 15px; font-size:0.7rem;">View Menu</button>
+                            </div>
+                            <div id="menu-${idx}" class="rest-menu">
+                                <h4 style="color:var(--gold); margin-bottom:10px;">Menu Card</h4>
+                                ${menuHtml}
+                                <div style="margin-top: 15px; border-top: 1px solid #333; padding-top: 15px;">
+                                    <h5 style="color: white; margin-bottom: 5px;">Historic Reviews</h5>
+                                    <div id="historic-reviews-rest-${idx}" style="margin-bottom: 15px; max-height: 150px; overflow-y: auto;">
+                                        ${renderRestReviews(r.name)}
+                                    </div>
+                                    <h5 style="color: white; margin-bottom: 5px;">Leave a Review</h5>
+                                    <div class="stars" id="input-stars-rest-${idx}" style="color: #555; font-size: 1.2rem; cursor: pointer; margin-bottom: 10px;">
+                                        <i class="fas fa-star" onclick="rateRest(${idx}, 1)"></i><i class="fas fa-star" onclick="rateRest(${idx}, 2)"></i><i class="fas fa-star" onclick="rateRest(${idx}, 3)"></i><i class="fas fa-star" onclick="rateRest(${idx}, 4)"></i><i class="fas fa-star" onclick="rateRest(${idx}, 5)"></i>
+                                    </div>
+                                    <textarea id="review-text-rest-${idx}" placeholder="Write experience..." style="width: 100%; background: #222; border: 1px solid #444; padding: 10px; color: white;"></textarea>
+                                    <button class="btn" onclick="submitRestReview(${idx}, '${r.name}')" style="width: 100%; margin-top:10px;">Post Review</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+            } else if (tab === 'top') {
+                // Sort by rating
+                const sorted = [...rests].sort((a,b) => b.rating - a.rating);
+                content.innerHTML = `<h3 style="color:var(--gold); text-align:center; margin-bottom:20px;">Top Restaurants of the Week</h3>`;
+                content.innerHTML += `<button id="analyze-rest-btn" class="btn" style="width:100%; margin-bottom:20px; background:#334155; color:white; border:none; transition: all 0.3s;" onclick="analyzeRestaurants()"><i class="fas fa-brain"></i> Analyze Dining Preferences</button>
+                <div id="rest-analysis-result" style="display:none; margin-bottom:20px; padding:15px; background:rgba(255,255,255,0.05); border-left:4px solid var(--gold); border-radius:4px;"></div>`;
+                
+                sorted.forEach((r, idx) => {
+                    let rankClass = idx < 3 ? `rank-${idx+1}` : '';
+                    content.innerHTML += `
+                        <div class="leaderboard-item top-rest-item ${rankClass}" style="transition: all 0.5s ease;">
+                            <div class="lb-rank">${idx+1}</div>
+                            <div style="flex:1;">
+                                <strong style="color:white; font-size:1.2rem;">${r.name}</strong>
+                                <div style="color:#888; font-size:0.9rem;">${r.cuisine}</div>
+                            </div>
+                            <div style="color:var(--gold); font-size:1.2rem; font-weight:bold;">${r.rating.toFixed(1)}</div>
+                        </div>
+                    `;
+                });
+            }
+        }
+
+        function analyzeRestaurants() {
+            const resDiv = document.getElementById('rest-analysis-result');
+            const items = document.querySelectorAll('.top-rest-item');
+            resDiv.style.display = 'block';
+            resDiv.innerHTML = "Analyzing dining trends and sentiment...";
+            items.forEach(item => item.style.transform = "translateX(10px)");
+            setTimeout(() => {
+                resDiv.innerHTML = "<strong>AI Insight:</strong> Users in " + currentCity + " are currently favoring " + db[currentCity].restaurants[0].cuisine + " cuisine.";
+                items.forEach(item => item.style.transform = "translateX(0)");
+            }, 1000);
+        }
+
+        function toggleMenu(id) {
+            const el = document.getElementById(id);
+            el.style.display = (el.style.display === "block") ? "none" : "block";
+        }
+
+        // --- OTHER MODALS ---
+        function openProfile() {
+            document.getElementById('profile-name').innerText = userName;
+            document.getElementById('profile-modal').style.display = 'flex';
+        }
+
+        function openTopPlaces() {
+            let allPlaces = [];
+            Object.values(db).forEach(city => allPlaces = allPlaces.concat(city.places));
+            // Sort to ensure highest rated is top
+            allPlaces.sort((a, b) => b.rating - a.rating);
+            
+            const list = document.getElementById('top-list');
+            list.innerHTML = "";
+            allPlaces.slice(0, 5).forEach((p, i) => {
+                list.innerHTML += `
+                    <li class="top-list-item" style="display:flex; justify-content:space-between; padding:10px; border-bottom:1px solid #333; transition: all 0.5s ease;">
+                        <span><strong style="color:var(--gold)">#${i+1}</strong> ${p.name}</span>
+                        <span style="color:#f59e0b">⭐ ${p.rating.toFixed(1)}</span>
+                    </li>`;
+            });
+            const resDiv = document.getElementById('city-analysis-result');
+            if(resDiv) { resDiv.innerHTML = ""; resDiv.style.display = 'none'; }
+            document.getElementById('top-places-modal').style.display = 'flex';
+        }
+
+        function openDetail(placeName) {
+            currentPlace = placeName;
+            const place = db[currentCity].places.find(p => p.name === placeName);
+            const modal = document.getElementById('detail-modal');
+            document.getElementById('detail-title').innerText = place.name;
+            document.getElementById('detail-desc').innerText = place.desc;
+            document.getElementById('detail-img').src = place.img;
+            document.getElementById('detail-stars').innerHTML = '<i class="fas fa-star"></i> '.repeat(Math.floor(place.rating)) + ` <span style="font-size:0.9rem; color:white;">(${place.rating.toFixed(1)})</span>`;
+            document.getElementById('map-frame').src = `https://maps.google.com/maps?q=${place.name}+${currentCity}&t=&z=13&ie=UTF8&iwloc=&output=embed`;
+
+            const buyList = document.getElementById('buy-list'); buyList.innerHTML = "";
+            const eatList = document.getElementById('eat-list'); eatList.innerHTML = "";
+            place.highlights.buy.forEach(i => buyList.innerHTML += `<li>• ${i}</li>`);
+            place.highlights.eat.forEach(i => eatList.innerHTML += `<li>• ${i}</li>`);
+
+            const container = document.getElementById('reviews-container');
+            container.innerHTML = "";
+            let placeReviews = allReviews.filter(r => r.place_name === placeName && r.city === currentCity);
+            if (placeReviews.length === 0) {
+                container.innerHTML = "No reviews yet.";
+            } else {
+                placeReviews.forEach(r => {
+                    const div = document.createElement('div');
+                    div.style.marginTop = "10px"; div.style.padding = "10px"; div.style.background = "rgba(255,255,255,0.05)";
+                    let sentimentFeedback = `<br><br><span style="color:#4ade80; font-size:0.85rem;">[AI Analysis: Sentiment Polarity ${r.polarity}, Rating Adjusted by: ${r.impact > 0 ? '+'+r.impact : r.impact}] -> New Place Rating: ${r.new_place_score}</span>`;
+                    div.innerHTML = `<strong style="color:var(--gold)">${r.user_name}</strong> <span style="color:#f59e0b">${'★'.repeat(r.rating)}</span><br><span style="color:#ddd">${r.text}</span>${sentimentFeedback}`;
+                    container.prepend(div);
+                });
+            }
+
+            modal.style.display = 'flex';
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+            if(id === 'detail-modal') {
+                document.getElementById('map-frame').src = "";
+                currentPlace = "";
+            }
+        }
+
+        function rate(n) { currentRating = n; document.querySelectorAll('#input-stars i').forEach((s, i) => s.style.color = i < n ? "#f59e0b" : "#555"); }
+
+        function submitReview() {
+            const txt = document.getElementById('review-text').value;
+            if(txt.trim() === "") return alert("Write something!");
+            
+            fetch('/api/review', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    city: currentCity,
+                    placeName: currentPlace,
+                    userName: userName,
+                    rating: currentRating,
+                    reviewText: txt
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                db = data.db;
+                allReviews.push(data.review);
+
+                const container = document.getElementById('reviews-container');
+                if(container.innerText.includes("No reviews")) container.innerHTML = "";
+                const div = document.createElement('div');
+                div.style.marginTop = "10px"; div.style.padding = "10px"; div.style.background = "rgba(255,255,255,0.05)";
+                
+                let sentimentFeedback = `<br><br><span style="color:#4ade80; font-size:0.85rem;">[AI Analysis: Sentiment Polarity ${data.review.polarity}, Rating Adjusted by: ${data.review.impact > 0 ? '+'+data.review.impact : data.review.impact}] -> New Place Rating: ${data.review.new_place_score}</span>`;
+                
+                div.innerHTML = `<strong style="color:var(--gold)">${userName}</strong> <span style="color:#f59e0b">${'★'.repeat(currentRating)}</span><br><span style="color:#ddd">${txt}</span>${sentimentFeedback}`;
+                container.prepend(div);
+                document.getElementById('review-text').value = "";
+                
+                const updatedPlace = db[currentCity].places.find(p => p.name === currentPlace);
+                document.getElementById('detail-stars').innerHTML = '<i class="fas fa-star"></i> '.repeat(Math.floor(updatedPlace.rating)) + ` <span style="font-size:0.9rem; color:white;">(${updatedPlace.rating.toFixed(1)})</span>`;
+
+                loadCity(currentCity);
+            });
+        }
+
+        let currentInlineRatings = {};
+
+        function rateInline(idx, n) { 
+            currentInlineRatings[idx] = n; 
+            document.querySelectorAll(`#inline-stars-${idx} i`).forEach((s, i) => s.style.color = i < n ? "#f59e0b" : "#555"); 
+        }
+
+        function toggleInlineReview(idx) {
+            const el = document.getElementById(`inline-review-${idx}`);
+            if (el.style.display === "none") {
+                el.style.display = "block";
+                const placeName = db[currentCity].places[idx].name;
+                const histDiv = document.getElementById(`inline-historic-reviews-${idx}`);
+                let placeReviews = allReviews.filter(r => r.place_name === placeName && r.city === currentCity);
+                if(placeReviews.length === 0) {
+                    histDiv.innerHTML = `<div style="color:#888; font-style:italic; font-size: 0.9rem;">No reviews yet.</div>`;
+                } else {
+                    histDiv.innerHTML = placeReviews.slice().reverse().map(r => {
+                        let score = r.new_place_score;
+                        let formattedScore = score % 1 === 0 ? score + '.0' : score;
+                        return `<div style="margin-top:10px; padding:10px; background:rgba(255,255,255,0.05);">
+                            <strong style="color:var(--gold)">${r.user_name}</strong> <span style="color:#f59e0b">${'★'.repeat(r.rating)}</span><br><span style="color:#ddd">${r.text}</span><br><span style="color:#4ade80; font-size:0.85rem;">[AI Analysis: Polarity ${r.polarity}] -> New Rating: ${formattedScore}</span>
+                        </div>`;
+                    }).join('');
+                }
+            } else { el.style.display = "none"; }
+        }
+
+        function submitInlineReview(placeName, idx) {
+            const txt = document.getElementById(`inline-review-text-${idx}`).value;
+            const rating = currentInlineRatings[idx] || 0;
+            if(txt.trim() === "") return alert("Write something!");
+            
+            fetch('/api/review', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    city: currentCity,
+                    placeName: placeName,
+                    userName: userName,
+                    rating: rating,
+                    reviewText: txt
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                db = data.db; // Rehydrates DB with newly sorted lists backend
+                allReviews.push(data.review);
+                loadCity(currentCity); 
+                // Because loadCity completely re-renders all cards safely in the new sorted order!
+            });
+        }
+
+        let currentRestRatings = {};
+
+        function rateRest(idx, n) { 
+            currentRestRatings[idx] = n; 
+            document.querySelectorAll(`#input-stars-rest-${idx} i`).forEach((s, i) => s.style.color = i < n ? "#f59e0b" : "#555"); 
+        }
+
+        function submitRestReview(idx, restName) {
+            const txt = document.getElementById(`review-text-rest-${idx}`).value;
+            const rating = currentRestRatings[idx] || 0;
+            if(txt.trim() === "") return alert("Write something!");
+            
+            fetch('/api/review', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    city: currentCity,
+                    placeName: restName,
+                    isRestaurant: true,
+                    userName: userName,
+                    rating: rating,
+                    reviewText: txt
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                db = data.db; // Update db
+                allReviews.push(data.review);
+                
+                // Immediately re-trigger switchDiningTab to visually dynamically sort and rerender the new lists authentically!
+                const activeTab = document.getElementById('tab-nearby').classList.contains('active') ? 'nearby' : 'top';
+                switchDiningTab(activeTab);
+            });
+        }
+        function analyzeReviews(placeName) {
+            fetch('/api/analyze?place=' + encodeURIComponent(placeName))
+            .then(res => res.json())
+            .then(data => {
+                if(data.summary) {
+                    alert("🤖 AI Insights:\n\n" + data.summary);
+                } else {
+                    alert("⚠️ Error: " + (data.error || "Failed to analyze."));
+                }
+            });
+        }
+
+        function analyzeCity() {
+            if(!currentCity) return alert("Please select a city first!");
+            const btn = document.getElementById('analyze-city-btn');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyzing...';
+            btn.disabled = true;
+
+            const items = document.querySelectorAll('.top-list-item');
+            items.forEach((item, i) => {
+                item.style.transform = `translateY(${Math.random() * 50 - 25}px) translateX(${Math.random() * 20 - 10}px)`;
+                item.style.opacity = '0.5';
+                item.style.color = '#fff';
+            });
+
+            fetch('/api/analyze_city?city=' + encodeURIComponent(currentCity))
+            .then(res => res.json())
+            .then(data => {
+                btn.innerHTML = '<i class="fas fa-brain"></i> Analyze City Preferences';
+                btn.disabled = false;
+                
+                items.forEach((item, i) => {
+                    item.style.transform = 'translateY(0) translateX(0)';
+                    item.style.opacity = '1';
+                    if(i === 0) {
+                        item.style.background = 'rgba(212, 175, 55, 0.2)';
+                        item.style.transform = 'scale(1.05)';
+                        item.style.border = '1px solid var(--gold)';
+                    }
+                });
+
+                const resDiv = document.getElementById('city-analysis-result');
+                if(data.summary) {
+                    resDiv.innerHTML = `<h4 style="color:var(--gold); margin-bottom:10px;">🤖 AI Insights</h4><p style="color:#ddd; font-size:0.9rem; line-height:1.5;">${data.summary.replace(/\n/g, '<br>')}</p>`;
+                    resDiv.style.display = 'block';
+                } else {
+                    alert("⚠️ Error: " + (data.error || "Failed to analyze city."));
+                }
+            });
+        }
+
+        function analyzeRestaurants() {
+            if(!currentCity) return alert("Please select a city first!");
+            const btn = document.getElementById('analyze-rest-btn');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyzing...';
+            btn.disabled = true;
+
+            const items = document.querySelectorAll('.top-rest-item');
+            items.forEach((item, i) => {
+                item.style.transform = `translateY(${Math.random() * 50 - 25}px) translateX(${Math.random() * 20 - 10}px)`;
+                item.style.opacity = '0.5';
+                item.style.color = '#fff';
+            });
+
+            fetch('/api/analyze_restaurants?city=' + encodeURIComponent(currentCity))
+            .then(res => res.json())
+            .then(data => {
+                btn.innerHTML = '<i class="fas fa-brain"></i> Analyze Dining Preferences';
+                btn.disabled = false;
+                
+                items.forEach((item, i) => {
+                    item.style.transform = 'translateY(0) translateX(0)';
+                    item.style.opacity = '1';
+                    if(i === 0) {
+                        item.style.background = 'rgba(212, 175, 55, 0.2)';
+                        item.style.transform = 'scale(1.05)';
+                        item.style.border = '1px solid var(--gold)';
+                    }
+                });
+
+                const resDiv = document.getElementById('rest-analysis-result');
+                if(data.summary) {
+                    resDiv.innerHTML = `<h4 style="color:var(--gold); margin-bottom:10px;">🤖 AI Insights</h4><p style="color:#ddd; font-size:0.9rem; line-height:1.5;">${data.summary.replace(/\n/g, '<br>')}</p>`;
+                    resDiv.style.display = 'block';
+                } else {
+                    alert("⚠️ Error: " + (data.error || "Failed to analyze restaurants."));
+                }
+            });
+        }
+    </script>
+</body>
+</html>
